@@ -36,7 +36,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 <div class="scan"></div>
 <div class="hud off" id="hud">
   <div class="box clip"><small>CLEAN</small><b id="clean">0%</b><div class="meter"><i id="meter"></i></div></div>
-  <div class="prog"><div class="sq" id="sq"></div><small id="pn">PROMPT 1 OF 7</small></div>
+  <div class="prog"><div class="sq" id="sq"></div><small id="pn">PROMPT 1 OF 5</small></div>
   <div class="box r clip"><small>SCORE</small><b id="score">0</b></div>
 </div>
 
@@ -146,7 +146,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 <div class="ui title" id="title">
   <div class="logo">DUCKLING DIVE</div>
   <div class="sub">FROM MUD TO CLEAR WATER</div>
-  <br><div class="tag">7 prompts · 2 answers each · Flock Call, then Odd Duck</div>
+  <br><div class="tag">5 prompts · 2 answers each · Flock Call, then Odd Duck</div>
 </div>
 <div class="ui menu" id="menu">
   <div class="mrow"><button class="htp" id="htpBtn">▸ HOW TO PLAY</button><button class="htp" id="lbBtn">★ LEADERBOARD</button><button class="htp acct" id="acctBtn">☺ SIGN IN</button></div>
@@ -168,7 +168,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .countdown span{background:var(--panel);border:2px solid var(--edge);padding:6px 16px;font-family:var(--px);font-size:12px;letter-spacing:.15em;color:var(--text)}
 </style>
 <div class="ui card clip" id="card">
-  <div class="mode" id="cm">FLOCK CALL</div><div class="k" id="ck">PROMPT 1 OF 7</div>
+  <div class="mode" id="cm">FLOCK CALL</div><div class="k" id="ck">PROMPT 1 OF 5</div>
   <h2 id="cp"></h2>
   <div class="hint" id="ch"></div>
   <div class="fact"><b>REAL FACT</b><span id="cf"></span><br><small id="cs"></small></div>
@@ -230,27 +230,51 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 </div>
 
 <style>
-.end{top:8vh;bottom:4vh;display:none;flex-direction:column;gap:10px;overflow:auto;text-align:center;align-items:center;background:var(--panel);border:2px solid var(--edge);padding:16px}
-.end .k{font-family:var(--px);letter-spacing:.4em;font-size:13px;color:var(--dim)}
-.end .num{font-family:var(--px);font-size:clamp(36px,7vw,56px);color:var(--yel);text-shadow:0 3px 0 #2f7a2a}
-.end .rank{font-family:var(--px);font-size:18px;letter-spacing:.15em;color:var(--lime)}
-.end .em{font-size:26px;letter-spacing:6px}
+.end{top:5vh;bottom:3vh;display:none;flex-direction:column;gap:14px;overflow:auto;text-align:center;align-items:center;background:#14341c;border:3px solid var(--yel);padding:18px 18px 16px;width:min(620px,calc(100% - 24px))}
+.end .k{font-family:var(--px);letter-spacing:.35em;font-size:12px;color:#183d1c;background:var(--yel);padding:5px 12px}
+.end .pond{width:100%;image-rendering:pixelated;border:3px solid #10260f;display:block;aspect-ratio:320/110;flex:none}
+.end .zone2{font-family:var(--px);font-size:clamp(22px,4.6vw,34px);color:#fff;line-height:1.1;text-shadow:0 3px 0 #10260f}
+.end .zone2 small{display:block;font-size:12px;letter-spacing:.3em;color:var(--dim);text-shadow:none;margin-bottom:6px}
+.end .rank{font-family:var(--px);font-size:13px;letter-spacing:.2em;color:#183d1c;background:var(--lime);padding:5px 12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tile{background:#10260f;border:2px solid #2f5a2a;padding:10px 6px}
+.tile b{display:block;font-family:var(--px);font-weight:400;font-size:clamp(22px,5vw,32px);color:var(--yel);font-variant-numeric:tabular-nums}
+.tile span{font-family:var(--px);font-size:10px;letter-spacing:.15em;color:var(--dim)}
+.meter2{width:100%;text-align:left}
+.meter2 .trk{position:relative;height:14px;background:linear-gradient(90deg,#6b5228 0 49%,#2f9a78 51%,#38c8e0);border:2px solid #10260f}
+.meter2 .fog{position:absolute;top:0;bottom:0;right:0;width:100%;background:rgba(10,24,10,.72);transition:width 1.2s steps(12)}
+.meter2 .pin{position:absolute;top:-9px;left:0;width:4px;height:28px;background:var(--yel);box-shadow:0 0 0 2px #10260f;transform:translateX(-50%);transition:left 1.2s steps(12)}
+.meter2 .lbls{position:relative;height:16px;margin-top:6px;font-family:var(--px);font-size:9px;letter-spacing:.06em;color:var(--dim)}
+.meter2 .lbls span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.best{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.best div{background:#10260f;border:2px solid #2f5a2a;padding:9px 12px}
+.best small{display:block;font-family:var(--px);font-size:10px;letter-spacing:.2em;color:var(--dim);margin-bottom:3px}
+.best b{font-weight:400;font-size:22px;color:#fff}.best em{display:block;font-style:normal;font-family:var(--px);font-size:11px;letter-spacing:.1em;margin-top:2px}
+details.all{width:100%;text-align:left}
+details.all summary{cursor:pointer;font-family:var(--px);font-size:12px;letter-spacing:.2em;color:var(--text);padding:8px 0;list-style:none}
+details.all summary::-webkit-details-marker{display:none}
+details.all summary::before{content:"▸ "}details.all[open] summary::before{content:"▾ "}
 .recap{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
-.recap li{display:flex;justify-content:space-between;gap:12px;background:#10260f;border:1px solid #2f5a2a;padding:8px 14px;text-align:left;font-size:19px}
-.recap li small{display:block;color:var(--dim);font-size:17px}.recap li b{font-family:var(--px);font-weight:400;color:var(--yel);white-space:nowrap}
-.row2{display:flex;gap:10px;width:100%}.row2 .big{font-size:15px;padding:14px}
-.end .help{font-size:18px;color:#dfeec4}.end a{color:var(--yel)}
-.end .src{font-size:15px;color:var(--dim)}.end .src a{color:var(--dim)}
+.recap li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:#10260f;border:1px solid #2f5a2a;padding:8px 12px;font-size:19px}
+.recap li .q{grid-column:1/-1;color:#f3f8dc}.recap li .a{color:var(--dim);font-size:17px}.recap li .a i{font-style:normal;font-family:var(--px);font-size:10px;letter-spacing:.08em}
+.recap li b{font-family:var(--px);font-weight:400;color:var(--yel);grid-row:2/4;grid-column:2;align-self:center}
+.row2{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;width:100%}.row2 .big{font-size:14px;padding:13px 8px}
+.row2 .ghost{background:none;color:var(--text);box-shadow:none;border:2px solid var(--edge)}
+.end .help{font-size:17px;color:#dfeec4;border-top:1px dashed #2f5a2a;padding-top:12px}.end a{color:var(--yel)}
+.end .src{font-size:14px;color:var(--dim)}.end .src a{color:var(--dim)}
+@media (max-width:480px){.meter2 .lbls span:nth-child(3){display:none}.best{grid-template-columns:1fr}.row2{grid-template-columns:1fr 1fr}.row2 #again{grid-column:1/-1}}
 </style>
 <div class="ui end clip" id="end">
   <div class="k">SWIM COMPLETE</div>
-  <canvas id="educk" width="128" height="112" style="image-rendering:pixelated"></canvas>
-  <div class="num" id="eClean"></div>
+  <canvas class="pond" id="ePond" width="320" height="110"></canvas>
+  <div class="zone2"><small>YOUR DUCK REACHED</small><span id="eZone"></span></div>
   <div class="rank" id="eRank"></div>
-  <div class="em" id="eEm"></div>
-  <ul class="recap" id="eRecap"></ul>
+  <div class="tiles"><div class="tile"><b id="eScore">0</b><span>POINTS</span></div><div class="tile"><b id="eClean">0%</b><span>CLEAN</span></div><div class="tile"><b id="eGold">0</b><span>PERFECT ANSWERS</span></div></div>
+  <div class="meter2"><div class="trk"><div class="fog" id="eFog"></div><div class="pin" id="ePin"></div></div><div class="lbls"><span style="left:9%">MUD HOLE</span><span style="left:50%">LILY POND</span><span style="left:70%">CLEAR LAKE</span><span style="left:90%">SPRING</span></div></div>
+  <div class="best" id="eBest"></div>
   <div class="saveline" id="saveLine"></div>
-  <div class="row2"><button class="big clip" id="again">SWIM AGAIN</button><button class="big clip" id="endLb">LEADERBOARD</button><button class="big clip" id="copy">COPY SCORE</button></div>
+  <div class="row2"><button class="big clip" id="again">▶ SWIM AGAIN</button><button class="big clip ghost" id="endLb">LEADERBOARD</button><button class="big clip ghost" id="copy">COPY SCORE</button></div>
+  <details class="all"><summary>SEE ALL 5 PROMPTS</summary><ul class="recap" id="eRecap"></ul></details>
   <div class="help">The Lucky Ducklings are teens volunteering with the Lucky Duck Foundation to help people experiencing homelessness in San Diego County. Learn more at <a href="https://luckyduckfoundation.org">luckyduckfoundation.org</a>.</div>
   <div class="src" id="eSrc"></div>
 </div>
@@ -315,6 +339,7 @@ const ROUNDS=[
 ];
 
 
+ROUNDS.splice(0,ROUNDS.length,...[0,2,4,5,6].map(i=>ROUNDS[i]));const NR=ROUNDS.length;
 const TIERS=[null,
  {n:"SPLASH",p:10,go:30,c:"#c9a46a",line:"A tiny splash. Everybody thought of it."},
  {n:"RINSE",p:30,go:80,c:"#8fd14f",line:"Solid. Swims with the flock."},
@@ -328,7 +353,7 @@ const FLOCK=[null,
  {n:"LONE QUACK",p:30,go:80,c:"#8fd14f",line:"Too clever for this round. Think more obvious!"},
  {n:"WAY OFF",p:10,go:30,c:"#c9a46a",line:"Hardly anyone said that. Save it for Odd Duck."}];
 let mode="flock";const TT=()=>mode=="flock"?FLOCK:TIERS;
-const SECS=25,MID=520,START=MID,TRACK=14*280,WORLD=MID+TRACK+400,HOR=100;
+const SECS=25,MID=520,START=MID,TRACK=10*280,WORLD=MID+TRACK+400,HOR=100;
 const ZONES=[[MID-470,"THE MUD HOLE"],[MID+14,"LILY POND"],[MID+TRACK*.4,"CLEAR LAKE"],[MID+TRACK*.75,"CRYSTAL SPRING"]];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the|some) /,"").replace(/\s+/g," ").trim();
@@ -442,7 +467,7 @@ let r=0,score=0,log=[],timer=null,left=SECS,phase="menu",pending=null,travel=0;
 const setCam=()=>{camT=duckX-VW*(phase=="menu"?.5:.4)};setCam();camX=camT;
 function show(id,on,disp="block"){$(id).style.display=on?disp:"none"}
 setClean();
-function sq(){$("sq").innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<r?"done":i==r?"now":""}"></i>`).join("");$("pn").textContent=`PROMPT ${Math.min(r+1,7)} OF 7`}
+function sq(){$("sq").innerHTML=Array.from({length:NR},(_,i)=>`<i class="${i<r?"done":i==r?"now":""}"></i>`).join("");$("pn").textContent=`PROMPT ${Math.min(r+1,NR)} OF ${NR}`}
 function setClean(){cleanP=cAt(duckX);const p=Math.round(cleanP*100);$("clean").textContent=p+"%";$("meter").style.width=p+"%"}
 
 /* ---------- first-time tutorial ---------- */
@@ -470,7 +495,7 @@ $("htpBtn").onclick=()=>openTut(null);
 $("go").onclick=()=>{if(seenTut())start();else openTut(start)};$("again").onclick=start;
 function start(){mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();prompt()}
 function prompt(){const R=ROUNDS[r];phase="count";sq();show("reveal",0);const F=mode=="flock";$("card").classList.toggle("odd",!F);$("cm").textContent=F?"FLOCK CALL":"ODD DUCK";$("ch").textContent=F?"▶ say the MOST OBVIOUS answer · common swims farther":"▶ now the RAREST answer you can · rare swims farther";
- $("ck").textContent=`PROMPT ${r+1} OF 7`;$("cp").textContent=R.prompt;$("cf").textContent=R.fact;$("cs").textContent="Source: "+R.src;
+ $("ck").textContent=`PROMPT ${r+1} OF ${NR}`;$("cp").textContent=R.prompt;$("cf").textContent=R.fact;$("cs").textContent="Source: "+R.src;
  const c=$("card");c.style.display="none";void c.offsetWidth;c.style.display="block";setCam();
  let n=3;show("cd",1);$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;
  const iv=setInterval(()=>{n--;if(n>0)$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;else{clearInterval(iv);show("cd",0);openInput()}},900)}
@@ -513,19 +538,36 @@ function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T
  const deep=R.a.filter(x=>F?x[0]==1:x[0]>=4).sort(()=>Math.random()-.5).slice(0,3).map(x=>cap(x[1].split("|")[0]));
  $("rrare").innerHTML=(F?"flock favorites: ":"golden odd ducks: ")+"<span>"+deep.map(esc).join(" · ")+"</span>";
  document.querySelector(".reveal .why").style.display=F?"none":"block";
- $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==6?"SEE MY POND ▶":"NEXT PROMPT ▶";
+ $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==NR-1?"SEE MY POND ▶":"NEXT PROMPT ▶";
  const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
 const FACTS=[["771,480","people were counted homeless in the U.S. on one night in 2024, a record high."],["1 IN 3","unhoused San Diegans is 55 or older."],["72%","drop in unsheltered family homelessness in San Diego County in 2025."],["81%","of unhoused people surveyed became homeless right here in San Diego County."],["4.2 MILLION","youth and young adults face homelessness on their own each year in the U.S."],["2 MILLION+","meals handed out by the Lucky Duck Foundation."],["1 IN 30","teens ages 13 to 17 experiences homelessness on their own in a year."]];
 let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,4500);f.onclick=go}
-$("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<7)flashFact(prompt);else end()}};
+$("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<NR)flashFact(prompt);else end()}};
 function zoneName(){let n=ZONES[0][1];for(const [z,nm] of ZONES)if(duckX>=z)n=nm;return n}
-function rank(s){return s>=1100?"GOLDEN DUCKLING":s>=850?"SQUEAKY CLEAN":s>=600?"STRONG SWIMMER":s>=300?"PADDLER":"MUDDY HATCHLING"}
-const EMP={0:"🟫",10:"🟤",30:"🟩",60:"🟢",80:"🔵",100:"🟨"};
-function emo(){let o="";log.forEach((l,i)=>{o+=EMP[l.pts];if(i%2)o+=" "});return o.trim()}
-function end(){phase="end";show("reveal",0);r=7;sq();
- const ec=$("educk").getContext("2d");ec.clearRect(0,0,128,112);drawDuck(ec,0,3,8,mudLevel(),false,null);
- $("eClean").textContent=`${Math.round(cleanP*100)}% CLEAN · ${score} PTS`;$("eRank").textContent=`${rank(score)} · reached ${zoneName()}`;$("eEm").textContent=emo();
- $("eRecap").innerHTML=ROUNDS.map((R,i)=>{const a=log[i*2],b=log[i*2+1],f=l=>l&&l.hit?`“${esc(l.hit.name)}” · ${l.tn}`:"no answer";return`<li><div>${esc(R.prompt)}<small>Flock: ${f(a)}</small><small>Odd: ${f(b)}</small></div><b>+${(a?a.pts:0)+(b?b.pts:0)}</b></li>`}).join("");
+function rank(s){return s>=800?"GOLDEN DUCKLING":s>=600?"SQUEAKY CLEAN":s>=420?"STRONG SWIMMER":s>=220?"PADDLER":"MUDDY HATCHLING"}
+const tc=l=>(l.mode=="flock"?FLOCK:TIERS)[l.hit.t].c;
+function drawPond(){const c=$("ePond").getContext("2d"),W=320,p=cleanP;c.imageSmoothingEnabled=false;
+ const g=c.createLinearGradient(0,0,0,62);g.addColorStop(0,grad(SKY_T,p));g.addColorStop(1,grad(SKY_B,p));c.fillStyle=g;c.fillRect(0,0,W,64);
+ c.globalAlpha=.25+p*.75;c.fillStyle="#fff1a8";c.fillRect(270,10,16,16);c.fillRect(268,13,20,10);c.globalAlpha=1;
+ c.fillStyle=p<.5?"#b8ae98":"#fff";[[30,14,34],[120,24,26],[200,10,30]].forEach(([x,y,w])=>{c.fillRect(x,y,w,5);c.fillRect(x+5,y-4,w*.5,4)});
+ for(let x=0;x<W;x+=2){const h=10+Math.sin(x*.05)*5+Math.sin(x*.13)*2;c.fillStyle=grad(HILL,p);c.fillRect(x,58-h,2,h)}
+ for(let i=0;i<6;i++){const x=20+i*52,th=14+(i%3)*5;if(i==2||i==3)continue;c.fillStyle=p<.5?"#4a3a24":"#5a3a1e";c.fillRect(x,58-th,2,th);if(p<.5){c.fillRect(x-3,58-th+4,3,1);c.fillRect(x+2,58-th+7,4,1)}else{c.fillStyle=grad([[.5,"#2f8a34"],[1,"#3fae3a"]],p);c.fillRect(x-5,58-th-7,12,8);c.fillRect(x-3,58-th-10,8,4)}}
+ c.fillStyle=grad(BANK,p);c.fillRect(0,58,W,5);c.fillStyle=grad(WAT,p);c.fillRect(0,63,W,47);
+ c.fillStyle=p<.5?"#8a7a4a":"#d8fbff";c.globalAlpha=.5;for(let i=0;i<14;i++)c.fillRect((i*47)%W,68+(i*11)%38,8+(i%3)*4,1);c.globalAlpha=1;
+ if(p<.5){c.fillStyle="#1e1a16";c.fillRect(40,82,10,3);c.fillStyle="#9a3a2a";c.fillRect(250,92,5,2)}
+ else{[[50,80],[230,94],[275,76]].forEach(([x,y],i)=>{c.fillStyle="#3fae3a";c.fillRect(x,y,9,3);if(i!=1){c.fillStyle="#ff8ac8";c.fillRect(x+3,y-3,3,3)}})}
+ drawDuck(c,144,40,2,mudLevel(),false,null);c.fillStyle=grad(WAT,p);c.fillRect(146,63,28,8);c.fillStyle="#e8fbff";c.globalAlpha=.7;c.fillRect(141,63,38,1);c.globalAlpha=1;
+ if(p>.85){c.fillStyle="#fff";[[134,44],[182,50],[160,36]].forEach(([x,y])=>{c.fillRect(x,y,2,2)})}}
+function countUp(el,to,suf,ms){const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+function end(){phase="end";show("reveal",0);r=NR;sq();
+ const pc=Math.round(cleanP*100),gold=log.filter(l=>l.pts==100).length;drawPond();
+ $("eZone").textContent=zoneName();$("eRank").textContent=rank(score);
+ $("eFog").style.width="100%";$("ePin").style.left="0%";setTimeout(()=>{$("eFog").style.width=(100-pc)+"%";$("ePin").style.left=pc+"%"},80);
+ countUp($("eScore"),score,"",1200);countUp($("eClean"),pc,"%",1200);countUp($("eGold"),gold,"",900);
+ const bestOf=m=>log.filter(l=>l.mode==m&&l.hit).sort((a,b)=>b.pts-a.pts)[0],bf=bestOf("flock"),bo=bestOf("odd");
+ const card=(lbl,l)=>`<div><small>${lbl}</small>${l?`<b>“${esc(l.hit.name)}”</b><em style="color:${tc(l)}">${l.tn} · +${l.pts}</em>`:`<b>—</b><em style="color:var(--dim)">no answer</em>`}</div>`;
+ $("eBest").innerHTML=card("BEST FLOCK CALL",bf)+card("BEST ODD DUCK",bo);
+ $("eRecap").innerHTML=ROUNDS.map((R,i)=>{const a=log[i*2],b=log[i*2+1],f=(n,l)=>`<div class="a">${n}: ${l&&l.hit?`“${esc(l.hit.name)}” <i style="color:${tc(l)}">${l.tn}</i>`:"no answer"}</div>`;return`<li><div class="q">${i+1}. ${esc(R.prompt)}</div>${f("Flock",a)}${f("Odd",b)}<b>+${(a?a.pts:0)+(b?b.pts:0)}</b></li>`}).join("");
  $("eSrc").innerHTML="Sources: "+[["HUD 2025 AHAR (via NLIHC)","https://nlihc.org/resource/hud-2025-annual-homelessness-assessment-report-finds-first-reduction-overall-homelessness"],["RTFH 2025 Point-in-Time Count","https://www.rtfhsd.org/?p=33493"],["KPBS on the 2025 count","https://www.kpbs.org/news/quality-of-life/2025/05/20/homelessness-in-san-diego-county-drops-7-amid-progress-in-key-areas"],["Youth.gov / Voices of Youth Count","https://youth.gov/youth-topics/rates-runaway-and-homelessness"],["The San Diego Sun on Lucky Duck","https://thesandiegosun.com/homelessness/"]].map(([t,u])=>`<a href="${u}">${t}</a>`).join(" · ");
  show("end",1,"flex");endSave()}
 
@@ -573,7 +615,7 @@ $("lbBtn").onclick=openLb;$("endLb").onclick=openLb;$("lbClose").onclick=()=>$("
 function alertish(t){$("saveLine").textContent=t}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
 loadMe();
-$("copy").onclick=async()=>{const t=`Duckling Dive 🦆 ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\n${emo()}`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
+$("copy").onclick=async()=>{const t=`Duckling Dive 🦆 My duck reached ${zoneName()}! ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\nduckling-dive.github.io`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
 </script>
 </body>
 </html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duckling Dive</title>
+<meta name="claude:search" content="Duckling Dive is a rare-answer word game about homelessness, made for the Lucky Ducklings teen volunteers. Seven prompts, 25 seconds each; a muddy pixel-art duck swims from a dirty mud hole toward a crystal-clear spring, and rarer answers carry it farther and wash off more mud. Yellow and green pixel style with a cleanliness meter, spelling correction and real homelessness facts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(20,52,28,.94);--edge:#6fbf3a;--yel:#ffd23f;--lime:#b6f04a;--grn:#3fae4a;--text:#f3f8dc;--dim:#a8c48a;--mud:#8a6a3a;
+--px:"Silkscreen",monospace;--mono:"VT323",monospace;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#2a3a1e;color:var(--text);font-family:var(--mono);font-size:20px}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+.clip{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:flex-start;z-index:20;pointer-events:none;transition:opacity .4s}
+.box{background:var(--panel);border:2px solid var(--edge);padding:6px 14px;min-width:120px}
+.box small{display:block;font-family:var(--px);font-size:10px;letter-spacing:.3em;color:var(--dim)}
+.box b{font-family:var(--px);font-weight:400;font-size:24px;color:var(--lime);font-variant-numeric:tabular-nums}
+.box.r{text-align:right}.box.r b{color:var(--yel)}
+.meter{height:6px;background:#3b2a14;margin-top:4px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mud),var(--lime));transition:width .3s}
+.prog{text-align:center}.prog .sq{display:flex;gap:4px;justify-content:center}
+.prog i{width:14px;height:14px;background:#24402a;border:2px solid #10260f}.prog i.now{background:var(--lime)}.prog i.done{background:var(--yel)}
+.prog small{font-family:var(--px);font-size:9px;letter-spacing:.25em;color:#1d3a1a;text-shadow:0 1px 0 #fff8}
+.hud.off{opacity:0}
+</style>
+<canvas id="cv"></canvas>
+<div class="scan"></div>
+<div class="hud off" id="hud">
+  <div class="box clip"><small>CLEAN</small><b id="clean">0%</b><div class="meter"><i id="meter"></i></div></div>
+  <div class="prog"><div class="sq" id="sq"></div><small id="pn">PROMPT 1 OF 7</small></div>
+  <div class="box r clip"><small>SCORE</small><b id="score">0</b></div>
+</div>
+
+<style>
+.ui{position:fixed;left:50%;transform:translateX(-50%);z-index:30;width:min(640px,calc(100% - 32px))}
+.title{top:4vh;text-align:center}
+.logo{font-family:var(--px);font-size:clamp(40px,9vw,84px);color:var(--yel);line-height:1;letter-spacing:.03em;text-shadow:0 4px 0 #2f7a2a,0 8px 0 #183d1c,0 0 30px rgba(255,210,63,.35);animation:wob 3.5s ease-in-out infinite}
+@keyframes wob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.sub,.tag{display:inline-block;background:rgba(255,246,200,.85);padding:4px 12px}.sub{font-family:var(--px);color:#1d4a1f;letter-spacing:.45em;font-size:clamp(12px,2.4vw,18px);margin-top:18px;text-shadow:0 1px 0 #fff9}
+.tag{color:#2e4d22;margin-top:12px;font-size:22px;text-shadow:0 1px 0 #fff9}
+.menu{bottom:8vh;display:flex;flex-direction:column;gap:12px}
+.big{background:var(--yel);border:0;color:#183d1c;font-family:var(--px);letter-spacing:.22em;font-size:22px;padding:18px;width:100%;box-shadow:0 6px 0 #2f7a2a,0 0 0 3px #183d1c}
+.big:hover{background:#ffe066}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7a2a,0 0 0 3px #183d1c}
+.htp{font-family:var(--px);font-size:12px;letter-spacing:.2em;color:var(--text);background:var(--panel);border:2px solid var(--edge);text-align:left;padding:6px 12px;align-self:flex-start}
+.htpbox{display:none;background:var(--panel);border:2px solid var(--edge);padding:12px 16px;font-size:19px;line-height:1.25}
+.htpbox.on{display:block}
+.meta{display:flex;justify-content:space-between;font-family:var(--px);font-size:11px;letter-spacing:.15em;color:var(--text);text-shadow:0 1px 2px #000a}
+</style>
+<div class="ui title" id="title">
+  <div class="logo">DUCKLING DIVE</div>
+  <div class="sub">FROM MUD TO CLEAR WATER</div>
+  <br><div class="tag">7 prompts · 2 answers each · Flock Call, then Odd Duck</div>
+</div>
+<div class="ui menu" id="menu">
+  <button class="htp" id="htpBtn">▸ HOW TO PLAY</button>
+  <div class="htpbox clip" id="htp">Your duckling starts stuck in a muddy pond. Each prompt comes with a real fact about homelessness. You answer every prompt twice, 25 seconds each. <b>Flock Call:</b> say the most obvious answer, the one everybody would say. <b>Odd Duck:</b> say the rarest answer you can think of. The better you read the flock, and the weirder you go, the farther your duck swims toward the clear spring and the more mud washes off. Misspell something? We'll suggest the fix, and you hit Swim again to confirm.</div>
+  <button class="big clip" id="go">▶ START SWIMMING ◀</button>
+  <div class="meta"><span>FOR THE LUCKY DUCKLINGS</span><span>SAN DIEGO COUNTY</span></div>
+</div>
+
+<style>
+.card{top:min(13vh,96px);background:var(--panel);border:2px solid var(--edge);padding:14px 22px;display:none;animation:drop .5s ease-out}
+@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
+.card.odd{border-color:var(--lime)}.card .mode{display:inline-block;font-family:var(--px);font-size:13px;letter-spacing:.2em;padding:3px 10px;margin-bottom:6px;background:var(--yel);color:#183d1c}.card.odd .mode{background:var(--lime)}.card .k{font-family:var(--px);font-size:12px;letter-spacing:.35em;color:var(--yel)}
+.card h2{font-family:var(--px);font-weight:400;font-size:clamp(19px,3.4vw,28px);margin:8px 0;line-height:1.2;color:#fff;text-wrap:balance}
+.card .hint{font-family:var(--px);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.card .fact{margin-top:10px;padding-top:10px;border-top:1px dashed var(--edge);font-size:19px;line-height:1.2;color:#dfeec4}
+.card .fact b{font-family:var(--px);font-weight:400;font-size:11px;letter-spacing:.25em;color:var(--lime);display:block;margin-bottom:4px}
+.card .fact small{color:var(--dim);font-size:16px}
+.countdown{bottom:40px;text-align:center;display:none}
+.countdown span{background:var(--panel);border:2px solid var(--edge);padding:6px 16px;font-family:var(--px);font-size:12px;letter-spacing:.15em;color:var(--text)}
+</style>
+<div class="ui card clip" id="card">
+  <div class="mode" id="cm">FLOCK CALL</div><div class="k" id="ck">PROMPT 1 OF 7</div>
+  <h2 id="cp"></h2>
+  <div class="hint" id="ch"></div>
+  <div class="fact"><b>REAL FACT</b><span id="cf"></span><br><small id="cs"></small></div>
+</div>
+<div class="ui countdown" id="cd"><span class="clip" id="cdt"></span></div>
+
+<style>
+.bar{bottom:0;padding:14px 0 22px;display:none;align-items:center;gap:12px;width:min(640px,calc(100% - 24px))}
+.ring{position:relative;width:64px;height:64px;flex:none;background:var(--panel);border-radius:50%}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--px);font-weight:400;font-size:20px;color:var(--lime)}
+.ring.low b{color:var(--yel);animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.15)}}
+.field{flex:1;min-width:0;position:relative}
+.field input{width:100%;background:#10260f;border:3px solid var(--edge);color:#fff;font-family:var(--mono);font-size:28px;padding:9px 12px;outline:none}
+.field input:focus{border-color:var(--yel);box-shadow:0 0 14px rgba(255,210,63,.35)}
+.field input::placeholder{color:#6f8f5a}
+.tbar{height:5px;background:var(--lime);margin-top:5px;transition:width .25s linear}
+.dive{background:var(--yel);color:#183d1c;border:0;font-family:var(--px);font-size:20px;letter-spacing:.12em;padding:16px 18px;box-shadow:0 5px 0 #2f7a2a,0 0 0 3px #183d1c}
+.dive:active{transform:translateY(3px);box-shadow:0 2px 0 #2f7a2a,0 0 0 3px #183d1c}
+.toast{position:absolute;bottom:calc(100% + 18px);left:50%;transform:translateX(-50%);background:var(--panel);border:2px solid var(--edge);padding:10px 18px;text-align:center;white-space:nowrap;display:none;animation:pop .25s ease-out}
+@keyframes pop{from{transform:translate(-50%,8px) scale(.95);opacity:0}}
+.toast .q{font-size:24px;color:#dfeec4}.toast .q em{font-style:normal;color:var(--yel)}
+.toast small{display:block;font-family:var(--px);font-size:10px;letter-spacing:.15em;color:var(--dim);margin-top:2px}
+.toast.bad{border-color:#c9773a}.toast.bad .q{color:#ffb070}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<div class="ui bar" id="bar">
+  <div class="ring" id="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" stroke="#24402a"/><circle id="arc" cx="32" cy="32" r="27" stroke="#b6f04a" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="secs">25</b></div>
+  <form class="field" id="form" autocomplete="off">
+    <div class="toast clip" id="toast"><div class="q" id="tq"></div><small id="ts"></small></div>
+    <input id="ans" placeholder="type one answer…" aria-label="Your answer" enterkeyhint="go" spellcheck="false" autocapitalize="off">
+    <div class="tbar" id="tbar"></div>
+  </form>
+  <button class="dive clip" id="diveBtn" type="button">SWIM</button>
+</div>
+
+<style>
+.reveal{top:min(11vh,80px);text-align:center;display:none;flex-direction:column;align-items:center;gap:8px;animation:fade .5s ease-out;background:var(--panel);border:2px solid var(--edge);padding:16px 20px}
+@keyframes fade{from{opacity:0;transform:translate(-50%,10px)}}
+.reveal canvas{image-rendering:pixelated;animation:wob 2s ease-in-out infinite}
+.reveal h3{font-family:var(--px);font-weight:400;font-size:32px;letter-spacing:.16em;margin:0}
+.reveal .said{font-size:26px;color:#fff}
+.reveal .pts{font-family:var(--px);font-size:16px}.reveal .pts em{font-style:normal;color:#fff}
+.reveal .line{color:var(--dim);font-size:19px}
+.reveal .why{background:#10260f;border:1px solid #2f5a2a;padding:10px 14px;font-size:19px;line-height:1.2;color:#dfeec4;text-align:left}
+.reveal .why b{font-family:var(--px);font-weight:400;font-size:11px;letter-spacing:.25em;color:var(--lime);display:block;margin-bottom:4px}
+.reveal .rare{font-size:18px;color:var(--dim)}.reveal .rare span{color:var(--yel)}
+.desc{margin-top:4px;width:auto;padding:12px 26px;font-size:16px}
+</style>
+<div class="ui reveal clip" id="reveal">
+  <canvas id="rduck" width="96" height="84"></canvas>
+  <h3 id="rtier"></h3>
+  <div class="said" id="rsaid"></div>
+  <div class="pts" id="rpts"></div>
+  <div class="line" id="rline"></div>
+  <div class="rare" id="rrare"></div>
+  <div class="why"><b>WHY IT MATTERS</b><span id="rwhy"></span></div>
+  <button class="big desc clip" id="desc">KEEP SWIMMING ▶</button>
+</div>
+
+<style>
+.end{top:8vh;bottom:4vh;display:none;flex-direction:column;gap:10px;overflow:auto;text-align:center;align-items:center;background:var(--panel);border:2px solid var(--edge);padding:16px}
+.end .k{font-family:var(--px);letter-spacing:.4em;font-size:13px;color:var(--dim)}
+.end .num{font-family:var(--px);font-size:clamp(36px,7vw,56px);color:var(--yel);text-shadow:0 3px 0 #2f7a2a}
+.end .rank{font-family:var(--px);font-size:18px;letter-spacing:.15em;color:var(--lime)}
+.end .em{font-size:26px;letter-spacing:6px}
+.recap{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:6px}
+.recap li{display:flex;justify-content:space-between;gap:12px;background:#10260f;border:1px solid #2f5a2a;padding:8px 14px;text-align:left;font-size:19px}
+.recap li small{display:block;color:var(--dim);font-size:17px}.recap li b{font-family:var(--px);font-weight:400;color:var(--yel);white-space:nowrap}
+.row2{display:flex;gap:10px;width:100%}.row2 .big{font-size:15px;padding:14px}
+.end .help{font-size:18px;color:#dfeec4}.end a{color:var(--yel)}
+.end .src{font-size:15px;color:var(--dim)}.end .src a{color:var(--dim)}
+</style>
+<div class="ui end clip" id="end">
+  <div class="k">SWIM COMPLETE</div>
+  <canvas id="educk" width="128" height="112" style="image-rendering:pixelated"></canvas>
+  <div class="num" id="eClean"></div>
+  <div class="rank" id="eRank"></div>
+  <div class="em" id="eEm"></div>
+  <ul class="recap" id="eRecap"></ul>
+  <div class="row2"><button class="big clip" id="again">SWIM AGAIN</button><button class="big clip" id="copy">COPY SCORE</button></div>
+  <div class="help">The Lucky Ducklings are teens volunteering with the Lucky Duck Foundation to help people experiencing homelessness in San Diego County. Learn more at <a href="https://luckyduckfoundation.org">luckyduckfoundation.org</a>.</div>
+  <div class="src" id="eSrc"></div>
+</div>
+
+<script>
+const ROUNDS=[
+{fact:"On one night in January 2025, about 745,652 people in the U.S. were experiencing homelessness. That was the first year-over-year drop since 2016.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name a place someone might sleep when they don't have a home.",
+ why:"Most people picture the sidewalk, but many unhoused people sleep in cars, shelters, motels or on a friend's couch. Every one of those still counts as not having a home.",
+ a:[[1,"car|vehicle"],[1,"shelter|homeless shelter"],[1,"street|streets|sidewalk"],[1,"tent|encampment"],[1,"park|park bench|bench"],
+ [2,"couch|friends couch|friend's house|friends house|couch surfing"],[2,"bridge|under a bridge|overpass|underpass"],[2,"van|rv|camper|motorhome"],[2,"motel|hotel"],[2,"bus stop|bus|bus station|bus bench"],[2,"beach"],[2,"alley|alleyway"],
+ [3,"canyon"],[3,"riverbed|river|creek|river bed"],[3,"train station|trolley station|trolley|train"],[3,"doorway|storefront|porch"],[3,"abandoned building|abandoned house|vacant building"],[3,"parking garage|parking lot|parking structure"],[3,"church"],[3,"airport"],[3,"hospital|emergency room|er"],
+ [4,"safe parking lot|safe parking"],[4,"transitional housing"],[4,"laundromat"],[4,"stairwell|staircase"],[4,"freeway|highway|freeway shoulder"],[4,"storage unit"],[4,"campground"],[4,"24 hour restaurant|diner|fast food restaurant|mcdonalds"],[4,"library"],
+ [5,"storm drain|tunnel|culvert"],[5,"boat"],[5,"shed|garage"],[5,"rooftop|roof"],[5,"dumpster|dumpster enclosure"],[5,"crawl space"],[5,"bluff|cliff|hillside"],[5,"tree|treehouse"]]},
+{fact:"San Diego County's 2025 count found at least 9,905 people experiencing homelessness, down 7% from 10,605 in 2024. About 81% said they became homeless right here in the county.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a city or community in San Diego County.",
+ why:"Homelessness touches every corner of the county, from downtown to the backcountry. 81% of people surveyed became homeless in San Diego County, so they are our neighbors, not visitors.",
+ a:[[1,"san diego"],[1,"chula vista"],[1,"oceanside"],[2,"escondido"],[2,"carlsbad"],[2,"el cajon"],[2,"la jolla"],[2,"coronado"],[2,"encinitas"],[2,"national city"],
+ [3,"vista"],[3,"san marcos"],[3,"la mesa"],[3,"santee"],[3,"poway"],[3,"imperial beach"],[3,"del mar"],[3,"solana beach"],[3,"pacific beach"],[3,"rancho bernardo"],[3,"mira mesa"],[3,"spring valley"],[3,"lemon grove"],[3,"ocean beach"],[3,"point loma"],[3,"mission valley"],[3,"north park"],[3,"clairemont"],
+ [4,"ramona"],[4,"lakeside"],[4,"fallbrook"],[4,"valley center"],[4,"alpine"],[4,"bonita"],[4,"julian"],[4,"rancho santa fe"],[4,"san ysidro"],[4,"otay mesa"],[4,"scripps ranch"],[4,"carmel valley"],[4,"cardiff|cardiff by the sea"],[4,"bonsall"],[4,"rancho penasquitos|penasquitos"],[4,"hillcrest"],[4,"city heights"],[4,"golden hill"],[4,"tierrasanta"],[4,"sorrento valley"],
+ [5,"borrego springs|borrego"],[5,"jamul"],[5,"pine valley"],[5,"campo"],[5,"pauma valley|pauma"],[5,"descanso"],[5,"potrero"],[5,"jacumba"],[5,"dulzura"],[5,"warner springs"],[5,"boulevard"],[5,"ocotillo wells"],[5,"guatay"],[5,"mount laguna"],[5,"santa ysabel"],[5,"rainbow"],[5,"de luz"],[5,"harbison canyon"],[5,"crest"],[5,"granite hills"],[5,"rancho san diego"]]},
+{fact:"In San Diego County's 2025 count, about 1 in 3 unhoused people were 55 or older, and over half of those seniors were homeless for the first time in their lives.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a monthly bill or cost that makes housing hard to afford.",
+ why:"Many seniors live on a fixed income. When rent or medical costs rise faster than that income, people who were housed their whole lives can lose their homes.",
+ a:[[1,"rent"],[1,"electricity|electric bill|power|power bill"],[1,"groceries|food"],[1,"phone|phone bill|cell phone"],[1,"gas|gasoline"],
+ [2,"water|water bill"],[2,"internet|wifi"],[2,"car payment|car"],[2,"insurance"],[2,"medical bills|medical|hospital bills"],[2,"mortgage"],[2,"utilities"],
+ [3,"medicine|prescriptions|medication"],[3,"car insurance|auto insurance"],[3,"health insurance"],[3,"childcare|daycare|babysitter"],[3,"credit card|credit card bill"],[3,"student loans|student loan"],[3,"bus pass|transit|trolley pass"],[3,"trash|garbage"],[3,"cable|streaming|netflix"],
+ [4,"security deposit|deposit"],[4,"property tax|taxes"],[4,"hoa|hoa fees"],[4,"renters insurance"],[4,"dentist|dental"],[4,"tuition"],[4,"pet food|vet|vet bills"],[4,"laundry"],[4,"car repairs|repairs"],[4,"diapers"],[4,"parking"],
+ [5,"late fees|late fee"],[5,"application fee|rental application fee"],[5,"storage unit"],[5,"payday loan|loan payment"],[5,"toiletries|hygiene products"],[5,"glasses|eyeglasses"],[5,"copays|copay"],[5,"hearing aids"],[5,"pest control"],[5,"moving costs|moving truck"],[5,"court fees|fines|tickets"],[5,"bank fees|overdraft"]]},
+{fact:"San Diego County's 2025 count showed unsheltered family homelessness down 72% and veteran homelessness down 25% from the year before.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a job or role that helps someone get back on their feet.",
+ why:"Those big drops came from people doing these jobs every day: outreach workers, case managers, landlords who said yes, and volunteers who showed up.",
+ a:[[1,"social worker"],[1,"volunteer"],[1,"doctor"],[1,"nurse"],[1,"teacher"],
+ [2,"case manager"],[2,"counselor"],[2,"therapist"],[2,"outreach worker|street outreach"],[2,"police officer|police|cop"],[2,"pastor|priest|minister"],[2,"chef|cook"],
+ [3,"lawyer|attorney"],[3,"landlord"],[3,"mentor"],[3,"firefighter|paramedic|emt"],[3,"job coach|career counselor|employment specialist"],[3,"psychologist|psychiatrist"],[3,"dentist"],[3,"barber|hairdresser|hair stylist"],[3,"tutor"],[3,"food bank worker|food bank volunteer"],[3,"shelter worker|shelter staff"],
+ [4,"peer support specialist|peer mentor"],[4,"housing navigator"],[4,"librarian"],[4,"employer|boss|hiring manager"],[4,"translator|interpreter"],[4,"addiction counselor|substance abuse counselor"],[4,"pharmacist"],[4,"bus driver"],[4,"coach"],[4,"donor"],[4,"veterinarian|vet"],
+ [5,"optometrist|eye doctor"],[5,"public defender"],[5,"tax preparer"],[5,"dmv clerk"],[5,"locksmith"],[5,"tailor"],[5,"podiatrist|foot doctor"],[5,"notary"],[5,"bike mechanic"],[5,"financial counselor|financial coach"],[5,"property manager"],[5,"city council member|mayor"]]},
+{fact:"A national study estimated that about 4.2 million youth and young adults experience homelessness on their own in a year, including roughly 1 in 30 teens ages 13 to 17.",src:"Chapin Hall, Voices of Youth Count",
+ prompt:"Name something a teen needs to get through a school day.",
+ why:"Teens without stable housing often couch surf, so classmates may never know. Things most students take for granted, like a shower or a charger, can be the hardest part of the day.",
+ a:[[1,"backpack"],[1,"phone"],[1,"lunch|food"],[1,"pencil|pen"],[1,"water|water bottle"],[1,"shoes"],
+ [2,"notebook|paper"],[2,"laptop|chromebook|computer"],[2,"charger|phone charger"],[2,"breakfast"],[2,"sleep"],[2,"clothes|clean clothes"],[2,"jacket|hoodie|sweatshirt"],[2,"money|cash"],
+ [3,"shower"],[3,"deodorant"],[3,"toothbrush|toothpaste"],[3,"bus pass|ride|transportation"],[3,"calculator"],[3,"wifi|internet"],[3,"friends|a friend"],[3,"textbook|books"],[3,"homework"],[3,"snacks"],[3,"socks"],[3,"headphones|earbuds"],
+ [4,"student id|id card|id"],[4,"glasses|contacts"],[4,"hairbrush|comb"],[4,"locker"],[4,"pe clothes|gym clothes"],[4,"umbrella"],[4,"lip balm|chapstick"],[4,"tissues"],[4,"planner"],[4,"a quiet place to study|quiet place"],
+ [5,"alarm clock|alarm"],[5,"laundry|washing machine"],[5,"hair tie|hair ties"],[5,"pads|tampons|period products"],[5,"bandaid|band aid|bandage"],[5,"safe place to sleep|bed"],[5,"trusted adult|counselor"],[5,"sunscreen"],[5,"power bank|portable charger"],[5,"mailing address|address"]]},
+{fact:"The Lucky Duck Foundation passed 2 million meals handed out to people experiencing homelessness in San Diego County as of March 2025.",src:"The San Diego Sun, March 2025",
+ prompt:"Name a food that's easy to hand out at a food distribution.",
+ why:"Good handout food has to travel, keep without a fridge and be easy to eat without a kitchen. That's harder to plan than it sounds.",
+ a:[[1,"sandwich|sandwiches"],[1,"apple|apples"],[1,"banana|bananas"],[1,"granola bar|granola bars"],[1,"chips"],[1,"water|water bottle"],
+ [2,"orange|oranges"],[2,"burrito|burritos"],[2,"crackers"],[2,"peanut butter|pb&j|pbj|peanut butter and jelly"],[2,"trail mix"],[2,"soup"],[2,"pizza"],[2,"hot dog|hot dogs"],[2,"cookies"],
+ [3,"protein bar|protein bars"],[3,"beef jerky|jerky"],[3,"tuna|tuna pouch"],[3,"oatmeal"],[3,"cereal"],[3,"juice|juice box"],[3,"muffin|muffins"],[3,"nuts|peanuts|almonds"],[3,"burger|hamburger"],[3,"tacos|taco"],[3,"chili"],[3,"bread"],[3,"cheese|string cheese"],
+ [4,"applesauce|applesauce pouch"],[4,"fruit cup|fruit cups"],[4,"raisins"],[4,"ramen|cup of noodles|cup noodles"],[4,"mac and cheese|macaroni"],[4,"tortillas"],[4,"yogurt"],[4,"milk"],[4,"bagel|bagels"],[4,"pasta"],[4,"rice"],[4,"salad"],[4,"wrap|wraps"],
+ [5,"tamales|tamale"],[5,"hard boiled eggs|boiled egg|eggs"],[5,"sardines"],[5,"pudding cup|pudding"],[5,"canned beans|beans"],[5,"baby carrots|carrots"],[5,"pita|hummus"],[5,"burrito bowl"],[5,"empanada|empanadas"],[5,"onigiri|rice ball"],[5,"cheese crackers"],[5,"dried fruit|dried mango"],[5,"meal replacement shake|ensure"]]},
+{fact:"Lucky Duck hands out sleeping-bag coats, a jacket that zips into a sleeping bag. It planned to give out more than 4,500 of them in winter 2024.",src:"The San Diego Sun, December 2024",
+ prompt:"Name an item someone living outside might need in winter.",
+ why:"San Diego winters seem mild, but cold, wet nights are dangerous when you can't go inside. A single dry, warm layer can protect someone's health.",
+ a:[[1,"blanket|blankets"],[1,"jacket|coat"],[1,"sleeping bag"],[1,"socks"],[1,"gloves"],
+ [2,"beanie|hat"],[2,"scarf"],[2,"tent"],[2,"boots|shoes"],[2,"hoodie|sweater|sweatshirt"],[2,"hot food|food"],[2,"water"],
+ [3,"hand warmers|hand warmer"],[3,"tarp"],[3,"raincoat|rain jacket|poncho"],[3,"umbrella"],[3,"thermal underwear|thermals|long johns"],[3,"wool socks"],[3,"hot coffee|coffee|tea|hot chocolate"],[3,"soup"],[3,"mittens"],[3,"flashlight"],[3,"backpack"],
+ [4,"sleeping pad|mat|foam pad"],[4,"emergency blanket|space blanket|mylar blanket"],[4,"pillow"],[4,"lip balm|chapstick"],[4,"lotion"],[4,"phone charger|charger|power bank"],[4,"batteries"],[4,"first aid kit"],[4,"earmuffs"],[4,"neck gaiter|balaclava"],[4,"toothbrush|hygiene kit"],[4,"trash bags|garbage bags"],
+ [5,"sleeping bag coat"],[5,"foot warmers|toe warmers"],[5,"waterproof bag|dry bag"],[5,"cardboard"],[5,"headlamp"],[5,"wet wipes|baby wipes"],[5,"thermos"],[5,"insoles"],[5,"bivy|bivy sack"],[5,"zip ties|bungee cords"],[5,"vitamins"],[5,"reading glasses"]]}
+];
+
+
+const TIERS=[null,
+ {n:"SPLASH",p:10,go:30,c:"#c9a46a",line:"A tiny splash. Everybody thought of it."},
+ {n:"RINSE",p:30,go:80,c:"#8fd14f",line:"Solid. Swims with the flock."},
+ {n:"SCRUB",p:60,go:150,c:"#4fd1a0",line:"Genuinely uncommon. The mud is coming off."},
+ {n:"SPARKLE",p:80,go:215,c:"#6fe0ff",line:"Hardly anyone found this one. Squeaky clean."},
+ {n:"GOLDEN DUCK",p:100,go:280,c:"#ffd23f",line:"One in a flock. Legendary."}];
+const FLOCK=[null,
+ {n:"FLOCK FAVORITE",p:100,go:280,c:"#ffd23f",line:"Exactly what the flock said. Perfect quack."},
+ {n:"CROWD PLEASER",p:80,go:215,c:"#6fe0ff",line:"Super popular. Most of the flock is with you."},
+ {n:"HALF THE FLOCK",p:60,go:150,c:"#4fd1a0",line:"Some of the flock agreed. Not bad."},
+ {n:"LONE QUACK",p:30,go:80,c:"#8fd14f",line:"Too clever for this round. Think more obvious!"},
+ {n:"WAY OFF",p:10,go:30,c:"#c9a46a",line:"Hardly anyone said that. Save it for Odd Duck."}];
+let mode="flock";const TT=()=>mode=="flock"?FLOCK:TIERS;
+const SECS=25,MID=520,START=MID,TRACK=14*280,WORLD=MID+TRACK+400,HOR=100;
+const ZONES=[[MID-470,"THE MUD HOLE"],[MID+14,"LILY POND"],[MID+TRACK*.4,"CLEAR LAKE"],[MID+TRACK*.75,"CRYSTAL SPRING"]];
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the|some) /,"").replace(/\s+/g," ").trim();
+const sing=s=>s.length>3&&s.endsWith("s")?s.slice(0,-1):s;
+const key=s=>sing(norm(s)).replace(/ /g,"");
+const cap=s=>s.replace(/\b\w/,c=>c.toUpperCase());
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[n]}
+function match(R,raw){const g=key(raw);if(!g)return null;let best=null,bd=9;
+ for(const [t,al] of R.a){const name=cap(al.split("|")[0]);for(const v of al.split("|")){const k=key(v);if(k===g)return{t,name,exact:true};
+  const d=lev(g,k),lim=k.length>=8?2:k.length>=4?1:0;if(d<=lim&&d<bd){bd=d;best={t,name,exact:false}}}}return best}
+
+/* ---------- colors ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function grad(st,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<st.length;i++){if(t<=st[i][0]){const [a,ca]=st[i-1],[b,cb]=st[i],k=(t-a)/(b-a),A=hex(ca),B=hex(cb);return`rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*k)).join(",")})`}}return st[st.length-1][1]}
+const SKY_T=[[0,"#9a9480"],[.47,"#a8a088"],[.5,"#9fd8ef"],[1,"#7fd0ff"]],SKY_B=[[0,"#c9b98f"],[.47,"#d0c49a"],[.5,"#e4f6ee"],[1,"#e9fbff"]];
+const WAT=[[0,"#5a3f20"],[.14,"#6b5228"],[.47,"#6b5a2c"],[.5,"#2f9a78"],[.75,"#22b0b0"],[1,"#38c8e0"]];
+const WATD=[[0,"#3d2c16"],[.47,"#463c1e"],[.5,"#1e6e58"],[1,"#1e8fb0"]];
+const BANK=[[0,"#6b4a26"],[.47,"#6f5a2e"],[.5,"#5aa832"],[1,"#5fc23a"]],BANKD=[[0,"#4a3218"],[.47,"#4a3a1c"],[.5,"#3f7a24"],[1,"#3a9a2a"]];
+const HILL=[[0,"#8a8270"],[.47,"#8a8270"],[.5,"#6fb060"],[1,"#6cc06a"]],HILL2=[[0,"#9c9584"],[.47,"#9c9584"],[.5,"#94c886"],[1,"#8fd88a"]];
+const cAt=x=>x>=MID?Math.min(1,.5+.5*(x-MID)/TRACK):Math.max(0,.5-.36*Math.min(1,(MID-x)/14)-.14*Math.min(1,(MID-x)/500));
+
+/* ---------- duck sprite (16x13) ---------- */
+const DUCK=[".....YYYY.......","....YYYYYY......","....YYYEYYOO....","....YYYYYYOOO...",".....YYYYYY.....","......YYYY......","..YYYYYYYYYYY...",".YYYYYYYYYYYYYY.","YYYYYWWWWYYYYYY.","YYYYYYWWWWYYYYY.",".YYYYYYYYYYYYY..","..YYYYYYYYYYY...","....YYYYYYYY...."];
+const MUD=[[6,1],[5,3],[3,7],[7,7],[10,7],[1,8],[12,8],[4,9],[11,9],[2,10],[8,10],[6,11],[9,11],[13,8],[5,0],[8,4],[0,9],[10,10],[7,12],[3,11]];
+function drawDuck(ctx,x,y,s,mud,flip,t,split){const body=grad([[0,"#b49a52"],[1,"#ffd84a"]],1-mud),wing=grad([[0,"#9a7f3e"],[1,"#f0b62a"]],1-mud);
+ const C={Y:body,W:wing,E:"#1a1a1a",O:"#ff8a2a"},CL={Y:"#ffd84a",W:"#f0b62a",E:"#1a1a1a",O:"#ff8a2a"},CM={Y:"#a08848",W:"#8a7038",E:"#1a1a1a",O:"#ff8a2a"};
+ for(let r=0;r<DUCK.length;r++)for(let c=0;c<16;c++){const ch=DUCK[r][c];if(ch==".")continue;const cx=flip?15-c:c;ctx.fillStyle=split?(c<8?CM:CL)[ch]:C[ch];ctx.fillRect(x+cx*s,y+r*s,s,s)}
+ if(split){for(const [c,r] of MUD){if(c<8){ctx.fillStyle=(c+r)%3?"#5a3f1e":"#6b4a24";ctx.fillRect(x+c*s,y+r*s,s,s);ctx.fillStyle="#4a3216";ctx.fillRect(x+c*s,y+(r+1)*s,s,s*.6)}}ctx.fillStyle="#fff";ctx.fillRect(x+8*s,y+2*s,s*.5,s*.5);const k=t?Math.floor(t/250)%3:0;ctx.fillRect(x+[12,10,14][k]*s,y+[1,6,9][k]*s,s,s);return}
+ ctx.fillStyle="#fff";ctx.fillRect(x+(flip?15-8:8)*s,y+2*s,s*.5,s*.5);
+ const n=Math.round(mud*MUD.length);for(let i=0;i<n;i++){const [c,r]=MUD[i];ctx.fillStyle=i%3?"#5a3f1e":"#6b4a24";ctx.fillRect(x+(flip?15-c:c)*s,y+r*s,s,s);if(i%4==0){ctx.fillStyle="#4a3216";ctx.fillRect(x+(flip?15-c:c)*s,y+(r+1)*s,s,s*.6)}}
+ if(mud<.15&&t!=null){ctx.fillStyle="#fff";const k=Math.floor(t/200)%3;ctx.fillRect(x+[2,13,5][k]*s,y+[1,5,10][k]*s,s,s)}}
+
+/* ---------- scene ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");let S=4,VW=320,VH=180,OY=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;S=Math.max(2,Math.min(innerHeight/170,innerWidth/230))*DPR;VW=cv.width/S;OY=(cv.height*.6)/S-HOR-8;ctx.imageSmoothingEnabled=false}
+addEventListener("resize",resize);resize();
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const OBJ=[];for(let x=0;x<WORLD;x+=6+rnd()*16){const c=cAt(x),r=rnd(),k=rnd();
+ if(c<.35){if(r<.12)OBJ.push({t:"tire",x});else if(r<.24)OBJ.push({t:"can",x,y:rnd()});else if(r<.45)OBJ.push({t:"dead",x,h:6+k*10});else if(r<.55)OBJ.push({t:"blob",x,y:rnd()})}
+ else if(c<.6){if(r<.4)OBJ.push({t:"reed",x,h:8+k*12});else if(r<.5)OBJ.push({t:"pad",x,y:rnd()});else if(r<.56)OBJ.push({t:"can",x,y:rnd()})}
+ else{if(r<.3)OBJ.push({t:"reed",x,h:8+k*14,cat:1});else if(r<.55)OBJ.push({t:"pad",x,y:rnd(),fl:k<.5});else if(r<.62)OBJ.push({t:"fish",x,y:rnd(),ph:k*6});else if(r<.7)OBJ.push({t:"spark",x,y:rnd(),ph:k*6})}}
+const TREES=[];for(let x=0;x<WORLD;x+=18+rnd()*30)TREES.push({x,h:16+rnd()*16,k:rnd()});
+const CLOUDS=[];for(let x=0;x<WORLD*.3;x+=40+rnd()*60)CLOUDS.push({x,y:8+rnd()*30,w:20+rnd()*26});
+let camX=0,camT=0,duckX=START,duckV=0,sx=0,signs=[],parts=[],banner=null,flag=0;
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
+function frame(now){camX+=(camT-camX)*.07;
+ ctx.setTransform(S,0,0,S,0,0);const W=VW,cc=cAt(camX+W*.4),H=cv.height/S;
+ for(let x=0;x<W;x+=4){const c=cAt(x+camX),g=ctx.createLinearGradient(0,0,0,OY+HOR);g.addColorStop(0,grad(SKY_T,c));g.addColorStop(1,grad(SKY_B,c));R(x,0,4,OY+HOR+2,g)}
+ // sun
+ ctx.globalAlpha=.25+cc*.75;R(W-48,OY+10,14,14,"#fff1a8");R(W-50,OY+12,18,10,"#fff1a8");R(W-46,OY+8,10,18,"#fff1a8");ctx.globalAlpha=1;
+ {const sx=MID-camX;if(sx>0){ctx.globalAlpha=.25;R(0,0,Math.min(W,sx),OY+HOR,"#7a6a4a");ctx.globalAlpha=1}}
+ // clouds
+ for(const c of CLOUDS){const x=((c.x-camX*.15)%(W+80)+W+80)%(W+80)-40,col=cAt(x+camX)<.5?"#b8ae98":"#ffffff";R(x,OY+c.y,c.w,4,col);R(x+4,OY+c.y-3,c.w*.5,3,col);R(x+c.w*.4,OY+c.y-5,c.w*.35,5,col)}
+ // hills
+ for(let x=0;x<W;x+=2){const wx=x+camX*.25,h=14+Math.sin(wx*.02)*7+Math.sin(wx*.053)*4;R(x,OY+HOR-h,2,h,grad(HILL2,cAt(x+camX)))}
+ for(let x=0;x<W;x+=2){const wx=x+camX*.45,h=8+Math.sin(wx*.031+1)*5+Math.sin(wx*.09)*2;R(x,OY+HOR-h,2,h,grad(HILL,cAt(x+camX)))}
+ // trees
+ for(const t of TREES){const x=t.x-camX*.7;if(x<-20||x>W+20)continue;const c=cAt(x+camX),y=OY+HOR-2;
+  R(x,y-t.h,2,t.h,c<.3?"#4a3a24":"#5a3a1e");
+  if(c<.3){R(x-3,y-t.h+3,3,1,"#4a3a24");R(x+2,y-t.h+6,4,1,"#4a3a24")}
+  else{const lc=grad([[.3,"#6a7a3a"],[.7,"#2f8a34"],[1,"#3fae3a"]],c),lc2=grad([[.3,"#7f8f4a"],[1,"#6fd04a"]],c);R(x-6,y-t.h-6,14,8,lc);R(x-4,y-t.h-10,10,5,lc);R(x-3,y-t.h-8,4,3,lc2)}}
+ // bank
+ for(let x=0;x<W;x+=2){const c=cAt(x+camX);R(x,OY+HOR-2,2,4,grad(BANK,c));R(x,OY+HOR+2,2,3,grad(BANKD,c))}
+ // water
+ for(let x=0;x<W;x+=3){R(x,OY+HOR+5,3,H,grad(WAT,cAt(x+camX)))}
+ {const g2=ctx.createLinearGradient(0,OY+HOR+5,0,H);g2.addColorStop(0,"rgba(0,10,20,0)");g2.addColorStop(1,"rgba(0,10,20,.5)");R(0,OY+HOR+5,W,H,g2)}
+ for(let i=0;i<40;i++){const wx=(i*53)%WORLD,yy=OY+HOR+8+(i*7)%50,x=((wx-camX)%(W+40)+W+40)%(W+40)-20+Math.sin(now/600+i)*3,c=cAt(x+camX);ctx.globalAlpha=.25+c*.35;R(x,yy,6+(i%3)*3,1,c<.4?"#8a7a4a":"#d8fbff");ctx.globalAlpha=1}
+ // zone names
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.font=`${Math.round(S*3.2)}px Silkscreen, monospace`;ctx.textAlign="left";
+ for(const [z,n] of ZONES){const x=(z-camX)*S;if(x<-400||x>cv.width)continue;ctx.fillStyle="rgba(20,40,15,.55)";ctx.fillText(n,x+2*S,(OY+HOR-30)*S+2);ctx.fillStyle="#fffbe0";ctx.fillText(n,x,(OY+HOR-30)*S)}ctx.restore();
+ for(const [z] of ZONES){const x=z-camX;if(x<-5||x>W+5)continue;R(x,OY+HOR-24,1,22,"#5a3a1e");R(x-3,OY+HOR-26,7,4,"#c99a4a")}
+ // divider
+ {const x=MID-camX;if(x>-30&&x<W+30){R(x-1,OY+HOR+5,2,H,"rgba(255,255,255,.18)");
+  R(x-7,OY+HOR+1,6,5,"#6f6a62");R(x-2,OY+HOR,7,6,"#8a857c");R(x+4,OY+HOR+2,5,4,"#5f5a54");R(x-1,OY+HOR,3,1,"#a8a398");
+  R(x,OY+HOR-30,1,30,"#5a3a1e");R(x-14,OY+HOR-36,13,7,"#8a6a3a");R(x+1,OY+HOR-36,13,7,"#5fc23a")}}
+ // objects
+ for(const o of OBJ){const x=o.x-camX;if(x<-12||x>W+12)continue;const wy=OY+HOR+6+(o.y||0)*40,bob=Math.sin(now/500+o.x)*.6;
+  if(o.t=="tire"){R(x,wy+bob,8,3,"#1e1a16");R(x+2,wy+bob+1,4,1,"#3a332a")}
+  else if(o.t=="can"){R(x,wy+bob,4,2,"#9a3a2a");R(x,wy+bob,1,2,"#c8c8c8")}
+  else if(o.t=="dead"){R(x,OY+HOR+4-o.h,1,o.h,"#5a4022");R(x+2,OY+HOR+4-o.h*.6,1,o.h*.6,"#6a4a28")}
+  else if(o.t=="blob"){const k=(now/700+o.x)%1;ctx.globalAlpha=1-k;R(x,wy-k*3,2,2,"#7a5a30");ctx.globalAlpha=1}
+  else if(o.t=="reed"){const sw=Math.sin(now/800+o.x)*1;R(x,OY+HOR+5-o.h,1,o.h,"#3f8a2a");R(x+2+sw,OY+HOR+5-o.h*.8,1,o.h*.8,"#5fae3a");if(o.cat)R(x-.5+sw*.5,OY+HOR+5-o.h-3,2,4,"#7a4a22")}
+  else if(o.t=="pad"){R(x,wy+bob,7,2,"#3fae3a");R(x+1,wy+bob-1,5,1,"#5fc84a");R(x+4,wy+bob,1,1,grad(WAT,cAt(o.x)));if(o.fl){R(x+2,wy+bob-3,3,2,"#ff8ac8");R(x+3,wy+bob-4,1,1,"#ffd23f")}}
+  else if(o.t=="fish"){const k=((now/1000+o.ph)%4)/4;if(k<.25){const a=k/.25,yy=wy+10-Math.sin(a*Math.PI)*16;R(x+a*10,yy,4,2,"#ff9a3a");R(x+a*10-1,yy,1,2,"#ffd23f")}}
+  else if(o.t=="spark"){if(Math.sin(now/300+o.ph)>.8){R(x,wy,1,1,"#fff");R(x-1,wy+1,3,1,"#ffffffaa");R(x,wy+2,1,1,"#fff")}}}
+ // signs
+ for(const s of signs){const x=s.x-camX;if(x<-30||x>W+30)continue;const lit=s.hit,y=OY+HOR-6;
+  R(x,y-12,1,16,"#5a3a1e");R(x-9,y-20,19,9,lit?s.c:"#c99a4a");R(x-9,y-12,19,1,"#5a3a1e")}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.font=`${Math.round(S*2.1)}px Silkscreen, monospace`;ctx.textAlign="center";
+ {const x=(MID-camX)*S;ctx.fillStyle="#fff8dc";ctx.fillText("◀ MUD",x-7.5*S,(OY+HOR-31)*S);ctx.fillStyle="#10260f";ctx.fillText("CLEAN ▶",x+7.5*S,(OY+HOR-31)*S)}
+ for(const s of signs){const x=(s.x-camX)*S;if(x<-200||x>cv.width+200)continue;ctx.fillStyle=s.hit?"#10260f":"#4a2e12";ctx.fillText(s.label,x+S*.5,(OY+HOR-6-14.2)*S);ctx.fillText(s.pts,x+S*.5,(OY+HOR-6-11.6)*S)}ctx.restore();
+ // duck
+ const swim=Math.abs(duckV)>0.05,bob=Math.sin(now/(swim?120:400))*(swim?1.2:.8),dx=duckX-camX-16,dy=OY+HOR-10+bob;
+ if(swim){for(let i=1;i<5;i++){ctx.globalAlpha=.55/i;R(dx-i*7,dy+21+i*.6,8+i*3,1,"#e8fbff");R(dx-i*7+2,dy+24,5,1,"#e8fbff")}ctx.globalAlpha=1}
+ ctx.globalAlpha=.25;R(dx+2,dy+26,30,2,"#000");ctx.globalAlpha=1;
+ drawDuck(ctx,dx,dy,2,mudLevel(),duckV<-0.05,now,phase=="menu");
+ if(phase=="menu"){ctx.globalAlpha=.6;R(dx+15.5,dy-2,1,24,"#ffffff");ctx.globalAlpha=1}
+ if(phase=="menu"){R(dx+2,dy+21,14,6,grad(WAT,cAt(duckX-6)));R(dx+16,dy+21,14,6,grad(WAT,cAt(duckX+6)))}else R(dx+2,dy+21,28,6,grad(WAT,cAt(duckX)));ctx.globalAlpha=.7;R(dx-1,dy+21,34,1,"#e8fbff");R(dx+3,dy+23,4,1,"#e8fbff");R(dx+24,dy+23,4,1,"#e8fbff");ctx.globalAlpha=1;
+ // particles
+ parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;ctx.globalAlpha=Math.min(1,p.life/20);R(p.x-camX,p.y,p.s,p.s,p.c)}ctx.globalAlpha=1;
+ // banner
+ if(banner){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.font=`${Math.round(S*3.4)}px Silkscreen, monospace`;const tw=ctx.measureText(banner.t).width,bx=(duckX-camX)*S-tw/2,by=(OY+HOR-18)*S;
+  ctx.fillStyle="rgba(20,52,28,.94)";ctx.fillRect(bx-S*3,by-S*4.5,tw+S*6,S*6.5);ctx.strokeStyle=banner.c;ctx.lineWidth=S*.6;ctx.strokeRect(bx-S*3,by-S*4.5,tw+S*6,S*6.5);ctx.fillStyle=banner.c;ctx.fillText(banner.t,bx,by);ctx.restore()}
+ requestAnimationFrame(frame)}
+let cleanP=0;const mudLevel=()=>Math.max(0,1-cleanP);
+function burst(x,y,n,cols,up=1){for(let i=0;i<n;i++)parts.push({x:x+Math.random()*10-5,y,vx:Math.random()*1.4-.7,vy:-Math.random()*1.6*up-.3,g:.07,life:40+Math.random()*25,s:Math.random()<.5?1:2,c:cols[i%cols.length]})}
+requestAnimationFrame(frame);
+
+/* ---------- game flow ---------- */
+let r=0,score=0,log=[],timer=null,left=SECS,phase="menu",pending=null,travel=0;
+const setCam=()=>{camT=duckX-VW*(phase=="menu"?.5:.4)};setCam();camX=camT;
+function show(id,on,disp="block"){$(id).style.display=on?disp:"none"}
+setClean();
+function sq(){$("sq").innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<r?"done":i==r?"now":""}"></i>`).join("");$("pn").textContent=`PROMPT ${Math.min(r+1,7)} OF 7`}
+function setClean(){cleanP=cAt(duckX);const p=Math.round(cleanP*100);$("clean").textContent=p+"%";$("meter").style.width=p+"%"}
+$("htpBtn").onclick=()=>$("htp").classList.toggle("on");
+$("go").onclick=start;$("again").onclick=start;
+function start(){mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();prompt()}
+function prompt(){const R=ROUNDS[r];phase="count";sq();show("reveal",0);const F=mode=="flock";$("card").classList.toggle("odd",!F);$("cm").textContent=F?"FLOCK CALL":"ODD DUCK";$("ch").textContent=F?"▶ say the MOST OBVIOUS answer · common swims farther":"▶ now the RAREST answer you can · rare swims farther";
+ $("ck").textContent=`PROMPT ${r+1} OF 7`;$("cp").textContent=R.prompt;$("cf").textContent=R.fact;$("cs").textContent="Source: "+R.src;
+ const c=$("card");c.style.display="none";void c.offsetWidth;c.style.display="block";setCam();
+ let n=3;show("cd",1);$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;
+ const iv=setInterval(()=>{n--;if(n>0)$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;else{clearInterval(iv);show("cd",0);openInput()}},900)}
+function openInput(){phase="input";pending=null;left=SECS;show("bar",1,"flex");hideToast();$("ans").value="";$("ans").focus();upd();
+ clearInterval(timer);timer=setInterval(()=>{left-=.25;upd();if(left<=0){clearInterval(timer);submit(true)}},250)}
+function upd(){const f=Math.max(0,left/SECS);$("arc").style.strokeDashoffset=169.6*(1-f);$("arc").style.stroke=left<=6?"#ffd23f":"#b6f04a";$("ring").classList.toggle("low",left<=6);$("secs").textContent=Math.ceil(Math.max(0,left));$("tbar").style.width=f*100+"%"}
+function toast(q,s,bad){const t=$("toast");t.className="toast clip"+(bad?" bad":"");$("tq").innerHTML=q;$("ts").textContent=s;t.style.display="none";void t.offsetWidth;t.style.display="block"}
+function hideToast(){$("toast").style.display="none"}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("form").onsubmit=e=>{e.preventDefault();submit(false)};$("diveBtn").onclick=()=>submit(false);
+$("ans").addEventListener("input",()=>{if(pending&&$("ans").value!==pending.name){pending=null;hideToast()}});
+function submit(timeout){if(phase!=="input")return;const raw=$("ans").value.trim();
+ if(timeout){if(pending)return swimTo(pending,pending.name);const h=raw&&match(ROUNDS[r],raw);return swimTo(h&&h.exact?h:null,raw)}
+ if(!raw)return;
+ if(pending&&raw===pending.name)return swimTo(pending,pending.name);
+ const h=match(ROUNDS[r],raw);
+ if(!h){toast(`“${esc(raw)}” isn't in the pond`,"try another answer",true);const f=$("form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("ans").select();return}
+ const prev=mode=="odd"&&log.length&&log[log.length-1].hit;if(prev&&prev.name===h.name){toast(`you already said “${esc(h.name)}”`,"odd duck needs a different answer",true);$("ans").select();return}
+ if(h.exact)return swimTo(h,raw);
+ pending=h;$("ans").value=h.name;toast(`“${esc(raw)}” → <em>“${esc(h.name)}”</em>`,"submit again to confirm · or edit")}
+function swimTo(hit,raw){phase="swim";clearInterval(timer);show("bar",0);show("card",0);hideToast();
+ const TS=TT(),T=hit?TS[hit.t]:null,from=duckX,dist=T?T.go:-60;
+ signs=[];if(T)for(let t=1;t<=5;t++)signs.push({x:from+TS[t].go,label:TS[t].n,pts:"+"+TS[t].p,c:TS[t].c,hit:false});
+ banner={t:`“${(hit?hit.name:(raw||"…")).toUpperCase()}”`,c:T?T.c:"#c9a46a"};
+ burst(from,OY+HOR+8,16,["#e8fbff","#bfefff"]);
+ const t0=performance.now(),dur=700+Math.abs(dist)*9,tr0=travel;let lastX=from;
+ (function step(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);duckX=from+dist*e;duckV=duckX-lastX;lastX=duckX;
+  travel=tr0+dist*e;setClean();camT=duckX-VW*.4;
+  signs.forEach(s=>{if(!s.hit&&duckX>=s.x-1){s.hit=true;burst(duckX,OY+HOR+2,18,["#6b4a24","#5a3f1e","#8a6a3a"],1.3);burst(s.x,OY+HOR-22,10,[s.c,"#fff"])}});
+  if(Math.random()<.3)burst(duckX-8,OY+HOR+12,1,T?["#e8fbff"]:["#6b4a24"],.3);if(!T&&Math.random()<.25)burst(duckX,OY+HOR+2,2,["#5a3f1e","#6b4a24"],1);
+  if(k<1)requestAnimationFrame(step);else{duckV=0;setTimeout(()=>{banner=null;signs=[];reveal(hit,raw,dist)},450)}})(t0)}
+function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T=hit?TT()[hit.t]:null,pts=T?T.p:0;
+ const from=score;score+=pts;let s=from;const iv=setInterval(()=>{s=Math.min(score,s+3);$("score").textContent=s;if(s>=score)clearInterval(iv)},30);
+ log.push({hit,raw,pts,mode,tn:T?T.n:null});
+ const rc=$("rduck").getContext("2d");rc.clearRect(0,0,96,84);drawDuck(rc,0,2,6,mudLevel(),false,null);
+ $("rtier").textContent=T?T.n:"STUCK IN THE MUD";$("rtier").style.color=T?T.c:"#c9a46a";
+ $("rsaid").textContent=hit?`“${hit.name}”`:raw?`“${raw}” · not in the pond`:"no answer";
+ $("rpts").innerHTML=`<span style="color:${T?T.c:"#c9a46a"}">+${pts} PTS</span> · <em>now ${Math.round(cleanP*100)}% clean</em>`;
+ $("rline").textContent=T?T.line:"No answer. The duck drifted back toward the mud.";
+ const deep=R.a.filter(x=>F?x[0]==1:x[0]>=4).sort(()=>Math.random()-.5).slice(0,3).map(x=>cap(x[1].split("|")[0]));
+ $("rrare").innerHTML=(F?"flock favorites: ":"golden odd ducks: ")+"<span>"+deep.map(esc).join(" · ")+"</span>";
+ document.querySelector(".reveal .why").style.display=F?"none":"block";
+ $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==6?"SEE MY POND ▶":"NEXT PROMPT ▶";
+ const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
+$("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<7)prompt();else end()}};
+function zoneName(){let n=ZONES[0][1];for(const [z,nm] of ZONES)if(duckX>=z)n=nm;return n}
+function rank(s){return s>=1100?"GOLDEN DUCKLING":s>=850?"SQUEAKY CLEAN":s>=600?"STRONG SWIMMER":s>=300?"PADDLER":"MUDDY HATCHLING"}
+const EMP={0:"🟫",10:"🟤",30:"🟩",60:"🟢",80:"🔵",100:"🟨"};
+function emo(){let o="";log.forEach((l,i)=>{o+=EMP[l.pts];if(i%2)o+=" "});return o.trim()}
+function end(){phase="end";show("reveal",0);r=7;sq();
+ const ec=$("educk").getContext("2d");ec.clearRect(0,0,128,112);drawDuck(ec,0,3,8,mudLevel(),false,null);
+ $("eClean").textContent=`${Math.round(cleanP*100)}% CLEAN · ${score} PTS`;$("eRank").textContent=`${rank(score)} · reached ${zoneName()}`;$("eEm").textContent=emo();
+ $("eRecap").innerHTML=ROUNDS.map((R,i)=>{const a=log[i*2],b=log[i*2+1],f=l=>l&&l.hit?`“${esc(l.hit.name)}” · ${l.tn}`:"no answer";return`<li><div>${esc(R.prompt)}<small>Flock: ${f(a)}</small><small>Odd: ${f(b)}</small></div><b>+${(a?a.pts:0)+(b?b.pts:0)}</b></li>`}).join("");
+ $("eSrc").innerHTML="Sources: "+[["HUD 2025 AHAR (via NLIHC)","https://nlihc.org/resource/hud-2025-annual-homelessness-assessment-report-finds-first-reduction-overall-homelessness"],["RTFH 2025 Point-in-Time Count","https://www.rtfhsd.org/?p=33493"],["KPBS on the 2025 count","https://www.kpbs.org/news/quality-of-life/2025/05/20/homelessness-in-san-diego-county-drops-7-amid-progress-in-key-areas"],["Youth.gov / Voices of Youth Count","https://youth.gov/youth-topics/rates-runaway-and-homelessness"],["The San Diego Sun on Lucky Duck","https://thesandiegosun.com/homelessness/"]].map(([t,u])=>`<a href="${u}">${t}</a>`).join(" · ");
+ show("end",1,"flex")}
+$("copy").onclick=async()=>{const t=`Duckling Dive 🦆 ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\n${emo()}`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
+</script>
+</body>
+</html>

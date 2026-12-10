@@ -115,19 +115,24 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
   </div>
 </div>
 <style>
-.flash{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 50%,rgba(255,210,63,.96),rgba(63,174,74,.97) 45%,rgba(16,38,15,.98) 82%);overflow:hidden;cursor:pointer}
-.flash.on{display:flex;animation:fin .25s ease-out}@keyframes fin{from{opacity:0}}
-.flash.out{animation:fout .35s ease-in forwards}@keyframes fout{to{opacity:0;transform:scale(1.08)}}
-.flash .ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:6px solid rgba(255,255,255,.6);border-radius:50%;animation:ring 1.5s ease-out infinite;pointer-events:none}
-.flash .ring:nth-child(2){animation-delay:.5s}.flash .ring:nth-child(3){animation-delay:1s}@keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(30);opacity:0}}
-.flash .tag2{font-family:var(--px);font-size:16px;letter-spacing:.4em;color:#183d1c;background:var(--yel);padding:6px 14px;animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;position:relative}
-.flash .big2{font-family:var(--px);font-size:clamp(40px,9vw,96px);color:#fff;line-height:1;text-shadow:0 5px 0 #183d1c,0 0 30px rgba(255,255,255,.4);animation:slam .6s .15s cubic-bezier(.2,1.6,.4,1) both;position:relative}
-.flash .sm2{font-size:clamp(22px,3.4vw,30px);color:#fff;max-width:640px;line-height:1.2;text-shadow:0 2px 0 #183d1c;animation:up2 .5s .55s ease-out both;position:relative}
-@keyframes slam{from{transform:scale(2.6) rotate(-5deg);opacity:0;filter:blur(8px)}}@keyframes up2{from{transform:translateY(24px);opacity:0}}
-.flash .bar2{width:min(320px,70vw);height:6px;background:rgba(0,0,0,.25);position:relative}.flash .bar2 i{display:block;height:100%;background:var(--yel);animation:drain 4.5s linear forwards}@keyframes drain{from{width:100%}to{width:0}}
-.flash .tap{font-family:var(--px);font-size:11px;letter-spacing:.2em;color:#f3f8dc;position:relative}
+.flash{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(#2f7a2a,#1b4d22 55%,#10260f);overflow:hidden;cursor:pointer}
+.flash::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
+.flash.on{display:flex;animation:fin .2s steps(3)}@keyframes fin{from{opacity:0}}
+.flash.out{animation:fout .3s steps(4) forwards}@keyframes fout{to{opacity:0}}
+.flash .fring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border:6px solid rgba(182,240,74,.5);animation:fring 2.1s steps(10) infinite;pointer-events:none}
+.flash .fring:nth-child(2){animation-delay:.7s}.flash .fring:nth-child(3){animation-delay:1.4s}@keyframes fring{to{width:160vmax;height:160vmax;opacity:0}}
+.flash .bub{position:absolute;bottom:-12px;width:8px;height:8px;background:rgba(223,251,255,.7);animation:bub 3s steps(12) infinite;pointer-events:none}
+@keyframes bub{to{transform:translateY(-105vh)}}
+.fcard{position:relative;z-index:1;width:min(560px,100%);background:var(--panel);border:3px solid var(--yel);padding:22px 24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 0 #10260f;animation:slam .45s steps(6) both}
+.fcard canvas{image-rendering:pixelated;animation:wob 1.6s ease-in-out infinite}
+.flash .tag2{font-family:var(--px);font-size:14px;letter-spacing:.35em;color:#183d1c;background:var(--yel);padding:5px 12px}
+.flash .big2{font-family:var(--px);font-size:clamp(38px,8vw,76px);color:var(--yel);line-height:1;text-shadow:0 4px 0 #2f7a2a,0 8px 0 #10260f;animation:pop3 .5s .2s steps(5) both}
+.flash .sm2{font-size:clamp(21px,3.2vw,27px);color:#f3f8dc;line-height:1.2;animation:pop3 .4s .45s steps(4) both}
+@keyframes slam{from{transform:scale(.4);opacity:0}}@keyframes pop3{from{transform:scale(1.8);opacity:0}}
+.flash .bar2{width:100%;height:6px;background:#24402a;margin-top:4px}.flash .bar2 i{display:block;height:100%;background:var(--lime);animation:drain 4.5s linear forwards}@keyframes drain{from{width:100%}to{width:0}}
+.flash .tap{font-family:var(--px);font-size:10px;letter-spacing:.2em;color:var(--dim)}
 </style>
-<div class="flash" id="flash" role="status" aria-live="polite"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="tag2">QUACK FACT!</div><div class="big2" id="fbig"></div><div class="sm2" id="fsm"></div><div class="bar2"><i id="fbar"></i></div><div class="tap">TAP TO KEEP SWIMMING</div></div>
+<div class="flash" id="flash" role="status" aria-live="polite"><div class="fring"></div><div class="fring"></div><div class="fring"></div><i class="bub" style="left:12%;animation-delay:-.4s"></i><i class="bub" style="left:28%;animation-delay:-1.9s"></i><i class="bub" style="left:71%;animation-delay:-1.1s"></i><i class="bub" style="left:86%;animation-delay:-2.5s"></i><div class="fcard clip"><div class="tag2">QUACK FACT!</div><canvas id="fduck" width="96" height="84"></canvas><div class="big2" id="fbig"></div><div class="sm2" id="fsm"></div><div class="bar2"><i id="fbar"></i></div><div class="tap">TAP TO KEEP SWIMMING</div></div></div>
 <div class="tutbg" id="tutbg" role="dialog" aria-modal="true" aria-labelledby="tth">
   <div class="tut clip">
     <div class="step" id="tstep">HOW TO PLAY · 1 OF 5</div>
@@ -511,7 +516,7 @@ function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T
  $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==6?"SEE MY POND ▶":"NEXT PROMPT ▶";
  const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
 const FACTS=[["771,480","people were counted homeless in the U.S. on one night in 2024, a record high."],["1 IN 3","unhoused San Diegans is 55 or older."],["72%","drop in unsheltered family homelessness in San Diego County in 2025."],["81%","of unhoused people surveyed became homeless right here in San Diego County."],["4.2 MILLION","youth and young adults face homelessness on their own each year in the U.S."],["2 MILLION+","meals handed out by the Lucky Duck Foundation."],["1 IN 30","teens ages 13 to 17 experiences homelessness on their own in a year."]];
-let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,4500);f.onclick=go}
+let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,4500);f.onclick=go}
 $("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<7)flashFact(prompt);else end()}};
 function zoneName(){let n=ZONES[0][1];for(const [z,nm] of ZONES)if(duckX>=z)n=nm;return n}
 function rank(s){return s>=1100?"GOLDEN DUCKLING":s>=850?"SQUEAKY CLEAN":s>=600?"STRONG SWIMMER":s>=300?"PADDLER":"MUDDY HATCHLING"}

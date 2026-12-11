@@ -131,10 +131,10 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
   <div class="mbox clip">
     <h3 id="dayH">TODAY'S SWIM IS DONE</h3>
     <div class="sub2" id="dayScore"></div>
-    <div class="cdown"><small>NEXT PUZZLE IN</small><b id="dayCd">--:--:--</b><small>NEW DAY AT MIDNIGHT, PACIFIC TIME</small></div>
+    <div class="cdown" id="dayCdBox"><small>NEXT PUZZLE IN</small><b id="dayCd">--:--:--</b><small>NEW DAY AT MIDNIGHT, PACIFIC TIME</small></div>
     <div id="dayMain">
       <button class="big clip" id="dayAgain" type="button">▶ PLAY AGAIN</button>
-      <button class="big clip ghost" id="dayPast" type="button" style="margin-top:10px">PLAY A PAST DAY</button>
+      <button class="big clip ghost" id="dayPast" type="button" style="margin-top:10px">▤ ARCHIVE (PAST DAYS)</button>
     </div>
     <div id="dayList" hidden><ol class="dl" id="dayRows"></ol><button class="mclose" type="button" id="dayBack">BACK</button></div>
     <div class="mnote">Only your first swim each day counts on the leaderboard. Replays and past days are practice.</div>
@@ -198,7 +198,7 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
   <br><div class="tag">5 prompts · 2 answers each · Flock Call, then Odd Duck</div>
 </div>
 <div class="ui menu" id="menu">
-  <div class="mrow"><button class="htp" id="htpBtn">▸ HOW TO PLAY</button><button class="htp" id="lbBtn">★ LEADERBOARD</button><button class="htp" id="setBtn" aria-label="Settings">⚙</button><button class="htp acct" id="acctBtn">☺ SIGN IN</button></div>
+  <div class="mrow"><button class="htp" id="htpBtn">▸ HOW TO PLAY</button><button class="htp" id="lbBtn">★ LEADERBOARD</button><button class="htp" id="archBtn">▤ ARCHIVE</button><button class="htp" id="setBtn" aria-label="Settings">⚙</button><button class="htp acct" id="acctBtn">☺ SIGN IN</button></div>
   <div class="htpbox clip" id="htp" hidden>Your duckling starts stuck in a muddy pond. Each prompt comes with a real fact about homelessness. You answer every prompt twice, 25 seconds each. <b>Flock Call:</b> say the most obvious answer, the one everybody would say. <b>Odd Duck:</b> say the rarest answer you can think of. The better you read the flock, and the weirder you go, the farther your duck swims toward the clear spring and the more mud washes off. Misspell something? We'll suggest the fix, and you hit Swim again to confirm.</div>
   <button class="big clip" id="go">▶ START SWIMMING ◀</button>
   <div class="meta"><span>FOR THE LUCKY DUCKLINGS</span><span>SAN DIEGO COUNTY</span></div>
@@ -406,16 +406,56 @@ const ROUNDS=[
  [2,"beanie|hat"],[2,"scarf"],[2,"tent"],[2,"boots|shoes"],[2,"hoodie|sweater|sweatshirt"],[2,"hot food|food"],[2,"water"],
  [3,"hand warmers|hand warmer"],[3,"tarp"],[3,"raincoat|rain jacket|poncho"],[3,"umbrella"],[3,"thermal underwear|thermals|long johns"],[3,"wool socks"],[3,"hot coffee|coffee|tea|hot chocolate"],[3,"soup"],[3,"mittens"],[3,"flashlight"],[3,"backpack"],
  [4,"sleeping pad|mat|foam pad"],[4,"emergency blanket|space blanket|mylar blanket"],[4,"pillow"],[4,"lip balm|chapstick"],[4,"lotion"],[4,"phone charger|charger|power bank"],[4,"batteries"],[4,"first aid kit"],[4,"earmuffs"],[4,"neck gaiter|balaclava"],[4,"toothbrush|hygiene kit"],[4,"trash bags|garbage bags"],
- [5,"sleeping bag coat"],[5,"foot warmers|toe warmers"],[5,"waterproof bag|dry bag"],[5,"cardboard"],[5,"headlamp"],[5,"wet wipes|baby wipes"],[5,"thermos"],[5,"insoles"],[5,"bivy|bivy sack"],[5,"zip ties|bungee cords"],[5,"vitamins"],[5,"reading glasses"]]}
+ [5,"sleeping bag coat"],[5,"foot warmers|toe warmers"],[5,"waterproof bag|dry bag"],[5,"cardboard"],[5,"headlamp"],[5,"wet wipes|baby wipes"],[5,"thermos"],[5,"insoles"],[5,"bivy|bivy sack"],[5,"zip ties|bungee cords"],[5,"vitamins"],[5,"reading glasses"]]},
+{fact:"In January 2025, 32,495 U.S. veterans were homeless on a single night. That's the lowest count since tracking began, and 56% fewer than in 2009.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name something a veteran might need after leaving the military.",
+ why:"The drop shows that housing help aimed at veterans works. But leaving the military is a big change, and a job, a home and support all have to line up at once.",
+ a:[[1,"job|a job|work|employment"],[1,"housing|home|apartment|a place to live|place to live"],[1,"money|income|a paycheck|paycheck"],[1,"food"],[1,"health care|healthcare|medical care|doctor|medical"],
+ [2,"therapy|counseling|mental health care|mental health"],[2,"transportation|car|ride|bus pass"],[2,"clothes|clothing"],[2,"education|school|college|gi bill"],[2,"phone"],[2,"id|identification"],[2,"support|support system|community|friends"],[2,"health insurance|insurance"],
+ [3,"job training|training|vocational training"],[3,"resume|resume help"],[3,"benefits|va benefits|veterans benefits"],[3,"disability benefits|disability pay|disability"],[3,"family support|family"],[3,"bank account|bank"],[3,"mentor|a mentor"],[3,"peer support|support group"],[3,"legal help|lawyer"],[3,"substance abuse treatment|rehab|addiction treatment"],[3,"computer|laptop"],[3,"furniture"],[3,"hygiene|shower"],
+ [4,"case manager|social worker"],[4,"interview clothes|suit|work clothes"],[4,"drivers license|driver's license|license"],[4,"birth certificate|social security card"],[4,"work boots|tools"],[4,"housing voucher|voucher|vash|hud-vash"],[4,"childcare|child care"],[4,"dental care|dentist"],[4,"glasses|eyeglasses"],[4,"internet|wifi"],[4,"credit repair|credit"],[4,"budgeting|financial advice|financial counseling"],[4,"purpose|a sense of purpose|sense of purpose"],
+ [5,"security deposit|deposit"],[5,"networking|network"],[5,"certification|certifications"],[5,"apprenticeship"],[5,"tax help"],[5,"service dog"],[5,"prosthetics|prosthetic"],[5,"routine|structure"],[5,"kitchen supplies|dishes|pots and pans"],[5,"bed|mattress"],[5,"hearing aids"],[5,"coaching|one on one coaching"],[5,"skills translation|translating military skills"]]},
+{fact:"On one night in January 2025, 230,366 people in families with children were homeless in the U.S. That's 11% fewer than the year before.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name something a kid might miss when their family loses their home.",
+ why:"Losing a home means losing the ordinary things that make a kid feel safe. Keeping a kid's school, friends and routine steady can make a huge difference.",
+ a:[[1,"bed|their bed|beds"],[1,"toys|toy"],[1,"friends"],[1,"room|their room|bedroom"],[1,"pet|pets|dog|cat"],[1,"home|house"],[1,"school"],[1,"stuff|belongings|things|their stuff"],
+ [2,"family|parents"],[2,"stuffed animal|stuffed animals|teddy bear|blanket"],[2,"clothes"],[2,"books"],[2,"video games|games|xbox|playstation|game console"],[2,"tv|television"],[2,"phone"],[2,"backyard|yard"],[2,"food|home cooked food|meals|kitchen"],[2,"routine|schedule"],[2,"neighborhood"],[2,"bike"],[2,"privacy"],[2,"photos|pictures"],
+ [3,"birthday|birthdays|birthday parties"],[3,"sleepovers|sleepover|having friends over|friends over"],[3,"teacher|teachers"],[3,"sports|hobbies|soccer|sports team"],[3,"safety|feeling safe|stability|security"],[3,"bath|bathtub"],[3,"computer|laptop"],[3,"music|instrument|piano|guitar"],[3,"school supplies"],[3,"quiet|a quiet place"],[3,"playground|park"],[3,"holidays|holiday|christmas"],[3,"hugs|comfort"],[3,"family dinner|dinner|dinner table"],[3,"bedtime|bedtime story|bedtime stories"],[3,"legos|lego"],[3,"art supplies|art|crayons"],
+ [4,"grandparents|grandma|grandpa"],[4,"neighbors"],[4,"fish|goldfish|hamster"],[4,"swing set|swing|trampoline"],[4,"playing outside"],[4,"pillow"],[4,"night light|nightlight"],[4,"packed lunch|lunch from home"],[4,"school bus|bus"],[4,"clubs|team|after school activities"],[4,"treehouse"],[4,"fort|forts"],[4,"posters|decorations|room decorations"],[4,"keepsakes|memories"],
+ [5,"normal|normal life|normalcy|normality"],[5,"childhood"],[5,"feeling at home|sense of home"],[5,"bedtime routine"],[5,"predictability|certainty"],[5,"traditions|family traditions"],[5,"carefree|being carefree|being a kid"],[5,"own space|their own space"],[5,"future|a future"],[5,"innocence"],[5,"hope"],[5,"trust"]]},
+{fact:"In the City of San Diego's 2026 count, unsheltered homelessness fell 11% while sheltered homelessness rose 12%. More people were in a shelter bed instead of outside.",src:"NBC 7 San Diego, July 2026, on the City's 2026 Point-in-Time Count",
+ prompt:"Name something a good shelter should have.",
+ why:"A shelter is more than a roof. Privacy, safety, a place to store things and caring staff decide whether someone stays long enough to get back on their feet.",
+ a:[[1,"bed|beds|cot|cots"],[1,"food|meals|meal"],[1,"shower|showers"],[1,"bathroom|bathrooms|toilet|restroom|restrooms"],[1,"blanket|blankets"],[1,"water"],[1,"heat|heating|warmth"],
+ [2,"staff|caring staff|workers"],[2,"safety|safe|security|security guard"],[2,"lockers|locker|storage"],[2,"laundry|washer|washing machine|laundry machines"],[2,"pillows|pillow"],[2,"roof|a roof"],[2,"electricity|outlets|power outlets|charging stations"],[2,"clean|cleanliness"],[2,"privacy|privacy curtains"],[2,"case manager|case managers"],
+ [3,"wifi|internet"],[3,"air conditioning|ac|cooling"],[3,"kitchen"],[3,"sheets|linens"],[3,"hygiene kits|toiletries|soap|toothbrush"],[3,"clothes|clothing"],[3,"medical care|nurse|first aid"],[3,"counseling|therapy|mental health services"],[3,"job help|job training|employment help"],[3,"phone|phones"],[3,"mail|mailbox"],[3,"chairs|couch|seating|chair|common area"],[3,"tv|television"],[3,"pet area|pet friendly|pets allowed"],[3,"wheelchair accessible|accessible|ramp"],[3,"smoke detector|fire alarm|fire exits"],
+ [4,"family rooms|family space"],[4,"kids area|play area|playground|toys"],[4,"bike storage|bike rack"],[4,"library|books"],[4,"quiet room|quiet space"],[4,"open 24 hours|24 hour access"],[4,"shuttle|transportation|bus passes"],[4,"childcare|child care"],[4,"couples rooms|couples"],[4,"interpreter|translator"],[4,"legal help|lawyer"],[4,"computers|computer lab|computer"],[4,"haircuts|barber"],
+ [5,"bunk beds|bunks"],[5,"windows|window|natural light"],[5,"art supplies|art"],[5,"garden"],[5,"games|game room|recreation"],[5,"pest control|bedbug control"],[5,"vending machine"],[5,"trauma informed care|trauma-informed care"],[5,"dignity|respect|kindness"],[5,"welcoming atmosphere|welcome|welcoming|a smile"],[5,"id help|document help|id assistance"],[5,"clock|alarm clock"],[5,"vet|veterinarian"],[5,"night light|nightlight"]]},
+{fact:"Across San Diego County, the share of people who left homelessness for permanent housing rose from 23% to 29% over three years, fiscal years 2023 to 2025.",src:"Regional Task Force on Homelessness 2025 Data and Performance Report, via NBC 7 San Diego",
+ prompt:"Name something every home needs.",
+ why:"Permanent housing means more than four walls. It means a lock, running water, a place to cook and a place to feel safe, and getting all of that is the real finish line.",
+ a:[[1,"roof|a roof"],[1,"walls|wall"],[1,"door|doors|front door"],[1,"windows|window"],[1,"bed|beds"],[1,"bathroom|toilet|restroom"],
+ [2,"kitchen"],[2,"water|running water"],[2,"electricity|power|electric"],[2,"floor|floors|flooring"],[2,"stove|oven"],[2,"refrigerator|fridge"],[2,"heat|heater|heating"],[2,"lights|light|lighting|lamp"],[2,"sink"],[2,"shower|bath|bathtub"],[2,"lock|locks|door lock"],[2,"table"],[2,"chair|chairs"],[2,"couch|sofa"],
+ [3,"air conditioning|ac|cooling"],[3,"closet"],[3,"smoke detector|smoke alarm"],[3,"plumbing|pipes"],[3,"trash can|garbage can"],[3,"wifi|internet"],[3,"address|an address"],[3,"mailbox"],[3,"blankets"],[3,"pillow"],[3,"curtains|blinds"],[3,"dishes|plates|bowls"],[3,"towels"],[3,"broom|vacuum"],[3,"washer|dryer|washing machine|laundry"],[3,"tv|television"],[3,"stairs|staircase"],[3,"ceiling"],[3,"garage"],[3,"yard"],
+ [4,"foundation"],[4,"insulation"],[4,"outlets|outlet|electrical outlets"],[4,"thermostat"],[4,"water heater"],[4,"doorbell"],[4,"fire extinguisher"],[4,"first aid kit"],[4,"flashlight"],[4,"mirror"],[4,"rug|carpet"],[4,"bookshelf|shelf|shelves"],[4,"pictures|photos|picture frames"],[4,"plants|plant"],[4,"clock"],[4,"dresser"],[4,"nightstand"],[4,"doormat|welcome mat"],[4,"toilet paper"],[4,"soap"],[4,"cleaning supplies"],
+ [5,"privacy"],[5,"safety|security"],[5,"family|love|people you love"],[5,"peace|peace and quiet"],[5,"belonging"],[5,"stability"],[5,"dignity"],[5,"comfort"],[5,"memories|memory"],[5,"porch|a front porch"],[5,"key|keys"],[5,"warmth|welcome"],[5,"carbon monoxide detector|co detector"],[5,"deadbolt"],[5,"breaker|circuit breaker|fuse box"],[5,"gutter|gutters"],[5,"chimney"]]},
+{fact:"The Lucky Duck Foundation's Seniors Safe at Home program began in 2023 with a $500,000 donation from the Foundation.",src:"Times of San Diego, Lucky Duck Foundation announcement",
+ prompt:"Name something that helps an older person stay safe at home.",
+ why:"Many seniors are on fixed incomes, and one fall or one big bill can cost them their home. Small safety fixes and steady support help people stay housed.",
+ a:[[1,"grab bars|grab bar|handrails|handrail"],[1,"railing|railings"],[1,"night light|nightlight"],[1,"smoke detector|smoke alarm"],[1,"walker|cane"],[1,"phone"],[1,"lock|locks"],[1,"medicine|medication|medications"],[1,"ramp"],[1,"shower chair"],
+ [2,"non slip mat|non-slip mat|bath mat|nonslip mat"],[2,"wheelchair"],[2,"medical alert|medical alert button|alert button|panic button|life alert"],[2,"emergency numbers|emergency contacts|emergency contact|911"],[2,"first aid kit"],[2,"flashlight"],[2,"good lighting|lights|lighting"],[2,"elevator|stair lift|stairlift"],[2,"food|meals"],[2,"family|visits|family visits"],[2,"neighbor|neighbors"],[2,"caregiver|home aide|nurse|aide"],[2,"clear floors|no clutter|decluttering|clutter free"],[2,"step stool|stool"],[2,"pill organizer|pillbox"],[2,"non slip shoes|slippers|shoes"],
+ [3,"meals on wheels|meal delivery"],[3,"phone calls|check in calls|daily check in|check ins|check-in"],[3,"transportation|ride|rides"],[3,"doctor visits|doctor|medical care"],[3,"hearing aids"],[3,"glasses"],[3,"carbon monoxide detector"],[3,"fire extinguisher"],[3,"doorbell camera|door camera|camera"],[3,"lockbox|key lockbox"],[3,"raised toilet seat|toilet seat|toilet riser"],[3,"bed rail|bed rails"],[3,"reacher|grabber"],[3,"shower seat|bath seat"],[3,"home repairs|repairs|handyman"],[3,"friends"],[3,"security system|alarm"],[3,"emergency kit|emergency supplies|go bag"],
+ [4,"rent help|rent assistance|rent money"],[4,"pension|social security|income"],[4,"case manager|social worker"],[4,"volunteer visits|volunteers|visitors"],[4,"heating|heater|ac"],[4,"fall detector|fall alert|smartwatch"],[4,"stove shutoff|auto shutoff|stove shut-off"],[4,"large print|large print labels"],[4,"first floor bedroom|ground floor|bed in main floor"],[4,"pets|pet|companion animal"],[4,"exercise|physical therapy|walking"],[4,"senior center|community center"],[4,"tablet|video calls|video call"],[4,"routine|a routine"],[4,"vaccines|flu shot"],
+ [5,"legal help|will|power of attorney"],[5,"home modifications|home modification|modifications"],[5,"wider doorways|wide doorways"],[5,"lever handles|door lever handles|lever door handles"],[5,"hearing loop"],[5,"voice assistant|alexa|smart speaker"],[5,"motion lights|automatic lights|motion sensor lights"],[5,"pill reminders|medication reminders"],[5,"companionship|company|friendship|connection"],[5,"purpose|a sense of purpose"],[5,"dignity|respect"],[5,"hope"]]}
 ];
 
 
-const ROUNDS_ALL=ROUNDS.slice(),NR=5,LAUNCH="2026-12-10";
+const ROUNDS_ALL=ROUNDS.slice(),NR=5,LAUNCH="2026-12-10",DAILY={"2026-12-10":[0,3,1,5,4],"2026-12-11":[7,8,9,10,11]};
 const pstKey=(d=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 function secsToReset(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return 86400-(((+p.hour)%24)*3600+ +p.minute*60+ +p.second)}
 function hashK(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rngFor(k){let a=hashK(k);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function setPuzzle(k){const rnd=rngFor(k),idx=ROUNDS_ALL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}ROUNDS.splice(0,ROUNDS.length,...idx.slice(0,NR).map(i=>ROUNDS_ALL[i]))}
+function setPuzzle(k){let pick=DAILY[k];if(!pick){const rnd=rngFor(k),idx=ROUNDS_ALL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}pick=idx.slice(0,NR)}ROUNDS.splice(0,ROUNDS.length,...pick.map(i=>ROUNDS_ALL[i]))}
 let playDate=pstKey(),practice=false;setPuzzle(playDate);
 const DAYS=()=>{try{return JSON.parse(localStorage.getItem("dd_days")||"{}")}catch(e){return{}}};
 const saveDay=(k,v)=>{const d=DAYS();if(!d[k]){d[k]=v;try{localStorage.setItem("dd_days",JSON.stringify(d))}catch(e){}}};
@@ -580,16 +620,19 @@ document.addEventListener("keydown",e=>{if(!$("tutbg").classList.contains("on"))
 function seenTut(){try{return localStorage.getItem("dd_tut")==="1"}catch(e){return false}}
 $("htpBtn").onclick=()=>openTut(null);
 let cdT=null;
-function openDay(){$("dayList").hidden=true;$("dayMain").hidden=false;$("dayM").classList.add("on");dayRender();clearInterval(cdT);cdT=setInterval(dayRender,500)}
+let archFrom=null;
+function openDay(){archFrom=null;$("dayCdBox").hidden=false;$("dayList").hidden=true;$("dayMain").hidden=false;$("dayM").classList.add("on");dayRender();clearInterval(cdT);cdT=setInterval(dayRender,500)}
 function closeDay(){$("dayM").classList.remove("on");clearInterval(cdT)}
 function dayRender(){const t=pstKey(),rec=DAYS()[t];
  if(!rec){$("dayH").textContent="NEW PUZZLE READY!";$("dayScore").textContent="A fresh day just started.";$("dayCd").textContent="00:00:00";$("dayAgain").textContent="▶ PLAY TODAY'S SWIM";$("dayAgain").dataset.official="1"}
  else{$("dayH").textContent="TODAY'S SWIM IS DONE";$("dayScore").textContent=`${fmtDay(t)} · ${rec.score} pts · ${rec.clean}% clean`;$("dayAgain").textContent="▶ PLAY AGAIN (PRACTICE)";delete $("dayAgain").dataset.official;
   const s=secsToReset(),f=n=>String(n).padStart(2,"0");$("dayCd").textContent=`${f(Math.floor(s/3600))}:${f(Math.floor(s/60)%60)}:${f(s%60)}`}}
 $("dayAgain").onclick=()=>{practice=!$("dayAgain").dataset.official;playDate=pstKey();closeDay();startGame()};
-$("dayClose").onclick=closeDay;$("dayBack").onclick=()=>{$("dayList").hidden=true;$("dayMain").hidden=false};
-$("dayPast").onclick=()=>{const days=DAYS(),rows=[];let k=prevDay(pstKey());for(let i=0;i<60&&k>=LAUNCH;i++,k=prevDay(k)){const rec=days[k];rows.push(`<li><span class="d">${fmtDay(k)}</span><span class="s">${rec?`${rec.score} pts · ${rec.clean}%`:"not played"}</span><button type="button" data-d="${k}">PLAY</button></li>`)}
- $("dayRows").innerHTML=rows.join("")||'<li><span class="s" style="grid-column:1/-1">No past days yet. Come back tomorrow!</span></li>';$("dayMain").hidden=true;$("dayList").hidden=false};
+$("dayClose").onclick=closeDay;$("dayBack").onclick=()=>{if(archFrom==="title")closeDay();else openDay()};
+function openArchive(from){archFrom=from;clearInterval(cdT);$("dayH").textContent="ARCHIVE";$("dayScore").textContent="Past days. Replays are practice and don't count on the leaderboard.";$("dayCdBox").hidden=true;
+ const days=DAYS(),rows=[];let k=prevDay(pstKey());for(let i=0;i<60&&k>=LAUNCH;i++,k=prevDay(k)){const rec=days[k];rows.push(`<li><span class="d">${fmtDay(k)}</span><span class="s">${rec?`${rec.score} pts · ${rec.clean}%`:"not played"}</span><button type="button" data-d="${k}">PLAY</button></li>`)}
+ $("dayRows").innerHTML=rows.join("")||'<li><span class="s" style="grid-column:1/-1">No past days yet. Come back tomorrow!</span></li>';$("dayMain").hidden=true;$("dayList").hidden=false;$("dayM").classList.add("on")}
+$("dayPast").onclick=()=>openArchive("day");$("archBtn").onclick=()=>openArchive("title");
 $("dayRows").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;practice=true;playDate=b.dataset.d;closeDay();startGame()};
 {const tg=document.querySelector(".tag"),setTag=()=>{tg.textContent=`Daily swim · ${fmtDay(pstKey())} · 5 prompts · 2 answers each`};setTag();document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTag();if(phase=="menu"||phase=="end"){playDate=pstKey();setPuzzle(playDate)}}})}
 let SET={scan:true,calm:false,flash:true,big:false};try{Object.assign(SET,JSON.parse(localStorage.getItem("dd_set")||"{}"))}catch(e){}

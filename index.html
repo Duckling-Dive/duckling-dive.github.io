@@ -42,7 +42,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .prog small{font-family:var(--px);font-size:9px;letter-spacing:.25em;color:#1d3a1a;text-shadow:0 1px 0 #fff8}
 .hud.off{opacity:0}
 </style>
-<canvas id="cv"></canvas><div class="vig"></div>
+<canvas id="cv"></canvas><div class="vig"></div><div class="grade" id="grade" aria-live="polite"><div class="gr"></div><div class="gw" id="gW"></div><div class="gx" id="gX"></div><div class="gt" id="gT"></div><div class="ga" id="gA"></div><div class="gp" id="gP"></div><div class="gs" id="gS"></div></div>
 <div class="scan"></div>
 <div class="hud off" id="hud">
   <div class="box clip"><small>CLEAN</small><b id="clean">0%</b><div class="meter"><i id="meter"></i></div></div>
@@ -257,6 +257,25 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
 .toast .q{font-size:24px;color:#dfeec4}.toast .q em{font-style:normal;color:var(--yel)}
 .toast small{display:block;font-family:var(--px);font-size:10px;letter-spacing:.15em;color:var(--dim);margin-top:2px}
 .sugs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.sugs:empty{display:none}.sugs button{font:inherit;font-size:16px;background:#1d4a2a;color:#ffd23f;border:2px solid #6fbf3a;padding:4px 10px;cursor:pointer;white-space:nowrap}.sugs button:hover{background:#2a6a3a}
+.grade{position:fixed;left:50%;top:15%;z-index:65;pointer-events:none;display:none;text-align:center;width:min(92vw,460px);transform:translateX(-50%)}
+.grade.on{display:block;animation:gIn .42s cubic-bezier(.2,1.7,.4,1) both,gOut .25s ease-in 1.1s forwards}
+.grade.miss.on{animation:gIn .3s ease-out both,gShk .4s .3s,gOut .25s ease-in 1.1s forwards}
+.grade .gw{font-family:var(--px);font-size:11px;letter-spacing:.25em;color:#e8fbff;opacity:.85;text-shadow:2px 2px 0 #0d2a12}
+.grade .gx{font-family:var(--px);font-size:clamp(34px,10vw,54px);line-height:1.05;color:var(--gc);text-shadow:3px 3px 0 #0d2a12,0 0 22px var(--gc);margin:2px 0 4px;letter-spacing:.04em}
+.grade .gt{display:inline-block;font-family:var(--px);font-size:13px;letter-spacing:.18em;color:#0d2a12;background:var(--gc);padding:5px 12px;box-shadow:3px 3px 0 #0d2a12}
+.grade .ga{font-size:20px;color:#fffbe0;text-shadow:2px 2px 0 #0d2a12;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grade .gp{display:flex;gap:7px;justify-content:center;margin:8px 0 4px}
+.grade .gp i{width:20px;height:20px;background:rgba(13,42,18,.7);border:2px solid rgba(232,251,255,.35);display:block}
+.grade .gp i.f{background:var(--gc);border-color:#fffbe0;box-shadow:0 0 10px var(--gc);animation:gPip .28s steps(4) both}
+.grade .gs{font-family:var(--px);font-size:22px;color:var(--gc);text-shadow:2px 2px 0 #0d2a12}
+.grade .gr{position:absolute;left:50%;top:48%;width:340px;height:340px;margin:-170px 0 0 -170px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--gc) 0 9deg,transparent 9deg 24deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.grade.top .gr{animation:gRay 1.8s linear both}
+@keyframes gIn{0%{opacity:0;transform:translateX(-50%) scale(.25) rotate(-9deg)}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0)}}
+@keyframes gOut{to{opacity:0;transform:translateX(-50%) translateY(-28px) scale(.92)}}
+@keyframes gShk{20%,60%{margin-left:-10px}40%,80%{margin-left:10px}}
+@keyframes gPip{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes gRay{0%{opacity:0;transform:rotate(0)}15%{opacity:.5}100%{opacity:0;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.grade.on,.grade.miss.on{animation:gOut .3s 1.5s forwards}.grade .gp i.f,.grade.top .gr{animation:none}}
 .toast.bad{border-color:#c9773a}.toast.bad .q{color:#ffb070}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
@@ -751,18 +770,28 @@ function submit(timeout){if(phase!=="input")return;const raw=$("ans").value.trim
  pending=h;$("ans").value=h.name;toast(`“${esc(raw)}” → <em>“${esc(h.name)}”</em>`,"tap it or submit again to confirm · or edit");showSugs([h.name])}
 function showSugs(list){$("sugs").innerHTML=list.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join("")}
 $("sugs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();pending=null;$("ans").value=b.dataset.s;submit(false)});
+const GWORD=["","MEH","OK","NICE!","GREAT!","AMAZING!"];
+function showGrade(o){const g=document.getElementById("grade");if(!g)return;const miss=!o.T,p=miss?0:o.T.p,n=miss?0:Math.max(1,Math.min(5,Math.round(p/20))),col=miss?"#c9a46a":o.T.c;
+ g.style.setProperty("--gc",col);document.getElementById("gW").textContent=o.who||"YOUR ANSWER";
+ document.getElementById("gX").textContent=miss?"SPLAT!":GWORD[n];document.getElementById("gT").textContent=miss?(o.why||"NOT IN THE POND"):o.T.n;
+ document.getElementById("gA").textContent=o.a?`“${o.a}”`:"";
+ document.getElementById("gP").innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=n?"f":""}" style="animation-delay:${.32+i*.1}s"></i>`).join("");
+ const gs=document.getElementById("gS");gs.textContent="+0";clearInterval(showGrade.iv);if(p){let v=0;const t0=performance.now();showGrade.iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0-350)/600);if(k<0)return;v=Math.round(p*(1-Math.pow(1-k,3)));gs.textContent="+"+v;if(k>=1)clearInterval(showGrade.iv)},30)}
+ g.className="grade";void g.offsetWidth;g.className="grade on"+(miss?" miss":"")+(n>=5?" top":"");
+ clearTimeout(showGrade.t);showGrade.t=setTimeout(()=>g.className="grade",1900);
+ try{if(n>=4&&navigator.vibrate)navigator.vibrate(n>=5?[20,40,30]:15)}catch(e){}}
 function swimTo(hit,raw){phase="swim";clearInterval(timer);show("bar",0);show("card",0);hideToast();
  const TS=TT(),T=hit?TS[hit.t]:null,from=duckX,dist=T?T.go:-60;
  signs=[];if(T)for(let t=1;t<=5;t++)signs.push({x:from+TS[t].go,label:TS[t].n,pts:"+"+TS[t].p,c:TS[t].c,hit:false});
- banner={t:`“${(hit?hit.name:(raw||"…")).toUpperCase()}”`,c:T?T.c:"#c9a46a"};
+ banner={t:`“${(hit?hit.name:(raw||"…")).toUpperCase()}”`,c:T?T.c:"#c9a46a"};showGrade({T,a:hit?hit.name:raw,why:raw?"NOT IN THE POND":"TIME RAN OUT"});
  burst(from,OY+HOR+8,16,["#e8fbff","#bfefff"]);
  const t0=performance.now(),dur=420+Math.abs(dist)*3.4,tr0=travel;let lastX=from;
  (function step(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);duckX=from+dist*e;duckV=duckX-lastX;lastX=duckX;
   travel=tr0+dist*e;setClean();camT=duckX-VW*.4;
   signs.forEach((s,si)=>{if(!s.hit&&duckX>=s.x-1){s.hit=true;if(si>=3)shake=2+si*.6;burst(duckX,OY+HOR+2,18,["#6b4a24","#5a3f1e","#8a6a3a"],1.3);burst(s.x,OY+HOR-22,10,[s.c,"#fff"])}});
   if(Math.random()<.3)burst(duckX-8,OY+HOR+12,1,T?["#e8fbff"]:["#6b4a24"],.3);if(!T&&Math.random()<.25)burst(duckX,OY+HOR+2,2,["#5a3f1e","#6b4a24"],1);
-  if(k<1)requestAnimationFrame(step);else{duckV=0;setTimeout(()=>{banner=null;signs=[];reveal(hit,raw,dist)},240)}})(t0)}
-function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T=hit?TT()[hit.t]:null,pts=T?T.p:0;
+  if(k<1)requestAnimationFrame(step);else{duckV=0;setTimeout(()=>{banner=null;signs=[];reveal(hit,raw,dist)},Math.max(240,1300-(performance.now()-t0)))}})(t0)}
+function reveal(hit,raw,dist){phase="reveal";{const g=$("grade");clearTimeout(showGrade.t);g.className="grade"}const R=ROUNDS[r],F=mode=="flock",T=hit?TT()[hit.t]:null,pts=T?T.p:0;
  const from=score;score+=pts;let s=from;const iv=setInterval(()=>{s=Math.min(score,s+Math.max(3,Math.ceil((score-s)/6)));$("score").textContent=s;if(s>=score)clearInterval(iv)},30);
  log.push({hit,raw,pts,mode,tn:T?T.n:null});
  const rc=$("rduck").getContext("2d");rc.clearRect(0,0,96,84);drawDuck(rc,0,2,6,mudLevel(),false,null);

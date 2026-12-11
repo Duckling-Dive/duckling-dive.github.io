@@ -69,6 +69,12 @@ td.n{text-align:right}tr:hover td{background:#173d1e}.dim{color:var(--dim)}
     </section>
 
     <section class="card">
+      <h2>GUESTS (NO ACCOUNT)</h2>
+      <div class="scroll"><table><thead><tr><th>DUCK</th><th>NAME</th><th class="n">PLAYS</th><th class="n">BEST</th><th>JOINED</th><th></th></tr></thead><tbody id="gu"></tbody></table></div>
+      <div class="note">People who entered their name and duck name but haven't made an account. They don't appear on the leaderboard.</div>
+    </section>
+
+    <section class="card">
       <h2>RECENT GAMES</h2>
       <div class="scroll"><table><thead><tr><th>WHEN</th><th>DUCK</th><th class="n">SCORE</th><th class="n">CLEAN</th><th></th></tr></thead><tbody id="sc"></tbody></table></div>
       <div class="note">Delete a score that's a joke or abuse. It drops off the leaderboard right away.</div>
@@ -81,7 +87,7 @@ const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=d=>d?new Date(d).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"—";
-let sb=null,CODE="",players=[],scores=[],sortK="joined",sortDir=-1;
+let sb=null,CODE="",players=[],scores=[],guests=[],sortK="joined",sortDir=-1;
 try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}
 function show(which){["loginF","app"].forEach(i=>$(i).hidden=i!==which);$("who").hidden=which!=="app"}
 async function tryCode(code){
@@ -108,26 +114,28 @@ $("loginF").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";const
 $("out").onclick=()=>{CODE="";players=[];scores=[];try{sessionStorage.removeItem("dd-adm")}catch(e){}show("loginF");$("c1").focus()};
 async function load(){
   $("gerr").textContent="";
-  const [a,b]=await Promise.all([sb.rpc("adm_players",{code:CODE}),sb.rpc("adm_scores",{code:CODE,lim:300})]);
-  if(a.error||b.error){$("gerr").textContent="Couldn't load: "+((a.error||b.error).message||"error");return}
-  players=a.data||[];scores=b.data||[];render()
+  const [a,b,c]=await Promise.all([sb.rpc("adm_players",{code:CODE}),sb.rpc("adm_scores",{code:CODE,lim:300}),sb.rpc("adm_guests",{code:CODE})]);
+  if(a.error||b.error||c.error){$("gerr").textContent="Couldn't load: "+((a.error||b.error||c.error).message||"error");return}
+  players=a.data||[];scores=b.data||[];guests=c.data||[];render()
 }
 function render(){
   const day=Date.now()-864e5,g=players.reduce((s,p)=>s+Number(p.games),0),top=scores.reduce((m,s)=>Math.max(m,s.pts),0),avg=scores.length?Math.round(scores.reduce((s,x)=>s+x.pts,0)/scores.length):0,today=scores.filter(s=>new Date(s.at)>day).length;
-  $("tiles").innerHTML=[["PLAYERS",players.length],["GAMES SAVED",g],["LAST 24 HRS",today],["AVG SCORE",avg],["TOP SCORE",top]].map(([l,v])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join("");
+  $("tiles").innerHTML=[["PLAYERS",players.length],["GUESTS",guests.length],["GAMES SAVED",g],["LAST 24 HRS",today],["AVG SCORE",avg],["TOP SCORE",top]].map(([l,v])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join("");
   const q=$("q").value.trim().toLowerCase();
   const rows=players.filter(p=>!q||[p.uname,p.real_name,p.mail].some(x=>String(x||"").toLowerCase().includes(q))).sort((x,y)=>{const a=x[sortK],b=y[sortK];return (a>b?1:a<b?-1:0)*sortDir});
   $("pl").innerHTML=rows.map(p=>`<tr><td>${esc(p.uname)}</td><td>${esc(p.real_name)}</td><td class="dim">${esc(p.mail)}</td><td class="n">${p.games}</td><td class="n">${p.best}</td><td class="dim">${fmt(p.joined)}</td><td><button class="bad" data-del-player="${esc(p.uid)}" data-name="${esc(p.uname)}">DELETE</button></td></tr>`).join("")||'<tr><td colspan="7" class="dim">No players yet.</td></tr>';
+  $("gu").innerHTML=guests.map(g=>`<tr><td>${esc(g.duck)}</td><td>${esc(g.real_name)}</td><td class="n">${g.plays}</td><td class="n">${g.best}</td><td class="dim">${fmt(g.joined)}</td><td><button class="bad" data-del-guest="${esc(g.gid)}" data-name="${esc(g.duck)}">DELETE</button></td></tr>`).join("")||'<tr><td colspan="6" class="dim">No guests yet.</td></tr>';
   $("sc").innerHTML=scores.map(s=>`<tr><td class="dim">${fmt(s.at)}</td><td>${esc(s.uname)}</td><td class="n">${s.pts}</td><td class="n">${s.cleanp}%</td><td><button class="bad" data-del-score="${s.sid}">DELETE</button></td></tr>`).join("")||'<tr><td colspan="5" class="dim">No games yet.</td></tr>'
 }
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.delScore){if(!confirm("Delete this score? This can't be undone."))return;const {error}=await sb.rpc("adm_delete_score",{code:CODE,sid:Number(t.dataset.delScore)});if(error){$("gerr").textContent=error.message;return}await load()}
+  if(t.dataset.delGuest){if(!confirm("Delete guest "+t.dataset.name+"? This can't be undone."))return;const {error}=await sb.rpc("adm_delete_guest",{code:CODE,target:t.dataset.delGuest});if(error){$("gerr").textContent=error.message;return}await load()}
   if(t.dataset.delPlayer){if(!confirm("Delete player "+t.dataset.name+" and all their scores? This can't be undone."))return;const {error}=await sb.rpc("adm_delete_player",{code:CODE,target:t.dataset.delPlayer});if(error){$("gerr").textContent=error.message;return}await load()}
 });
 document.querySelector("thead").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:1;sortK=k;render()});
 $("q").oninput=render;$("refresh").onclick=load;
-$("csv").onclick=()=>{const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';const csv=[["duck_name","name","email","games","best","joined"].join(",")].concat(players.map(p=>[p.uname,p.real_name,p.mail,p.games,p.best,p.joined].map(c).join(","))).join("\n");
+$("csv").onclick=()=>{const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';const csv=[["duck_name","name","email","games","best","joined","account"].join(",")].concat(players.map(p=>[p.uname,p.real_name,p.mail,p.games,p.best,p.joined,"yes"].map(c).join(",")),guests.map(g=>[g.duck,g.real_name,"",g.plays,g.best,g.joined,"guest"].map(c).join(","))).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="duckling-dive-players.csv";a.click()};
 boot();
 </script>

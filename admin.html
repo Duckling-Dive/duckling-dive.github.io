@@ -32,6 +32,7 @@ th{font-family:var(--px);font-size:9px;letter-spacing:.18em;color:var(--dim);fon
 td.n{text-align:right}tr:hover td{background:#173d1e}.dim{color:var(--dim)}
 .err{color:var(--red);min-height:1.2em;margin:8px 0}.ok{color:var(--yel)}
 .login{max-width:420px;margin:8vh auto 0}
+.code{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}.code input{width:5.4ch;max-width:44%;text-align:center;font-size:34px;letter-spacing:.12em;padding:10px 4px}.code .dash{font-family:var(--px);font-size:30px;color:var(--yel)}
 .note{font-size:17px;color:var(--dim);line-height:1.05;margin-top:10px}
 [hidden]{display:none!important}
 </style>
@@ -40,22 +41,20 @@ td.n{text-align:right}tr:hover td{background:#173d1e}.dim{color:var(--dim)}
 <div class="wrap">
   <header>
     <h1>ADMIN SYSTEMS<small>DUCKLING DIVE · OWNERS ONLY</small></h1>
-    <div id="who" hidden><span class="dim" id="whoName"></span> <button type="button" id="out">SIGN OUT</button></div>
+    <div id="who" hidden><span class="dim" id="whoName"></span> <button type="button" id="out">LOCK</button></div>
   </header>
 
-  <form class="card login" id="loginF" hidden autocomplete="on">
-    <h2>ADMIN SIGN IN</h2>
-    <label><span>DUCK NAME</span><input id="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>
-    <label><span>PASSWORD</span><input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <form class="card login" id="loginF" hidden autocomplete="off">
+    <h2>ENTER ACCESS CODE</h2>
+    <div class="code" role="group" aria-label="Access code">
+      <input id="c1" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" aria-label="First four digits">
+      <span class="dash">-</span>
+      <input id="c2" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" aria-label="Last four digits">
+    </div>
     <div class="err" id="lerr"></div>
-    <button class="pri" type="submit" id="lgo" style="width:100%;padding:13px">SIGN IN</button>
-    <div class="note">Use the duck account that was made an admin. Anyone else is shown nothing.</div>
+    <button class="pri" type="submit" id="lgo" style="width:100%;padding:13px">UNLOCK</button>
+    <div class="note">Owners only. Wrong tries lock this page for a while.</div>
   </form>
-
-  <div id="denied" class="card login" hidden>
-    <h2>NOT AN ADMIN</h2>
-    <div class="note" id="deniedMsg">This account doesn't have admin access.</div>
-  </div>
 
   <main id="app" hidden>
     <div class="tiles" id="tiles"></div>
@@ -82,30 +81,34 @@ const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=d=>d?new Date(d).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"—";
-let sb=null,players=[],scores=[],sortK="joined",sortDir=-1;
-try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"dd-admin-auth"}})}catch(e){}
-function show(which){["loginF","denied","app"].forEach(i=>$(i).hidden=i!==which);$("who").hidden=which==="loginF"}
+let sb=null,CODE="",players=[],scores=[],sortK="joined",sortDir=-1;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}
+function show(which){["loginF","app"].forEach(i=>$(i).hidden=i!==which);$("who").hidden=which!=="app"}
+async function tryCode(code){
+  if(!sb){return "Can't reach the database from here."}
+  const {data,error}=await sb.rpc("adm_check",{code});
+  if(error)return "Can't reach the database right now.";
+  if(data==="ok"){CODE=code;try{sessionStorage.setItem("dd-adm",code)}catch(e){}show("app");await load();return ""}
+  return data==="locked"?"Too many wrong tries. Wait 10 minutes.":"Wrong code."
+}
 async function boot(){
-  if(!sb){show("loginF");$("lerr").textContent="Can't reach the database from here.";return}
-  const {data}=await sb.auth.getSession();
-  if(!data.session){show("loginF");return}
-  await enter(data.session.user)
+  show("loginF");let saved="";try{saved=sessionStorage.getItem("dd-adm")||""}catch(e){}
+  if(saved){const m=await tryCode(saved);if(m){try{sessionStorage.removeItem("dd-adm")}catch(e){}}}
+  else $("c1").focus()
 }
-async function enter(user){
-  $("whoName").textContent=(user.user_metadata&&user.user_metadata.username)||"admin";
-  const {data:ok,error}=await sb.rpc("is_admin");
-  if(error||!ok){show("denied");$("who").hidden=false;return}
-  show("app");await load()
-}
-$("loginF").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";const n=$("u").value.trim().toLowerCase(),pw=$("p").value;if(!n||!pw){$("lerr").textContent="Enter your duck name and password.";return}
-  $("lgo").disabled=true;
-  try{const {data,error}=await sb.auth.signInWithPassword({email:n+"@players.duckling-dive.app",password:pw});if(error)throw error;$("p").value="";await enter(data.user)}
-  catch(err){$("lerr").textContent="Wrong duck name or password."}
-  finally{$("lgo").disabled=false}};
-$("out").onclick=async()=>{await sb.auth.signOut();players=[];scores=[];show("loginF")};
+const digits=v=>v.replace(/\D/g,"");
+$("c1").addEventListener("input",e=>{const d=digits(e.target.value);if(d.length>4){$("c1").value=d.slice(0,4);$("c2").value=d.slice(4,8);$("c2").focus()}else{$("c1").value=d;if(d.length===4)$("c2").focus()}if(digits($("c1").value).length===4&&digits($("c2").value).length===4)$("loginF").requestSubmit()});
+$("c2").addEventListener("input",e=>{$("c2").value=digits(e.target.value).slice(0,4);if($("c2").value.length===4&&digits($("c1").value).length===4)$("loginF").requestSubmit()});
+const onPaste=e=>{const d=digits((e.clipboardData||window.clipboardData).getData("text")).slice(0,8);if(!d)return;e.preventDefault();$("c1").value=d.slice(0,4);$("c2").value=d.slice(4,8);if(d.length===8)$("loginF").requestSubmit();else $(d.length>4?"c2":"c1").focus()};
+$("c1").addEventListener("paste",onPaste);$("c2").addEventListener("paste",onPaste);
+$("c2").addEventListener("keydown",e=>{if(e.key==="Backspace"&&!$("c2").value){$("c1").focus()}});
+$("loginF").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";const a=digits($("c1").value),b=digits($("c2").value);if(a.length!==4||b.length!==4){$("lerr").textContent="Enter all 8 digits.";return}
+  $("lgo").disabled=true;const m=await tryCode(a+"-"+b);$("lgo").disabled=false;
+  if(m){$("lerr").textContent=m;$("c1").value="";$("c2").value="";$("c1").focus()}else{$("c1").value="";$("c2").value=""}};
+$("out").onclick=()=>{CODE="";players=[];scores=[];try{sessionStorage.removeItem("dd-adm")}catch(e){}show("loginF");$("c1").focus()};
 async function load(){
   $("gerr").textContent="";
-  const [a,b]=await Promise.all([sb.rpc("admin_players"),sb.rpc("admin_scores",{lim:300})]);
+  const [a,b]=await Promise.all([sb.rpc("adm_players",{code:CODE}),sb.rpc("adm_scores",{code:CODE,lim:300})]);
   if(a.error||b.error){$("gerr").textContent="Couldn't load: "+((a.error||b.error).message||"error");return}
   players=a.data||[];scores=b.data||[];render()
 }
@@ -119,8 +122,8 @@ function render(){
 }
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.delScore){if(!confirm("Delete this score? This can't be undone."))return;const {error}=await sb.rpc("admin_delete_score",{sid:Number(t.dataset.delScore)});if(error){$("gerr").textContent=error.message;return}await load()}
-  if(t.dataset.delPlayer){if(!confirm("Delete player "+t.dataset.name+" and all their scores? This can't be undone."))return;const {error}=await sb.rpc("admin_delete_player",{target:t.dataset.delPlayer});if(error){$("gerr").textContent=error.message;return}await load()}
+  if(t.dataset.delScore){if(!confirm("Delete this score? This can't be undone."))return;const {error}=await sb.rpc("adm_delete_score",{code:CODE,sid:Number(t.dataset.delScore)});if(error){$("gerr").textContent=error.message;return}await load()}
+  if(t.dataset.delPlayer){if(!confirm("Delete player "+t.dataset.name+" and all their scores? This can't be undone."))return;const {error}=await sb.rpc("adm_delete_player",{code:CODE,target:t.dataset.delPlayer});if(error){$("gerr").textContent=error.message;return}await load()}
 });
 document.querySelector("thead").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:1;sortK=k;render()});
 $("q").oninput=render;$("refresh").onclick=load;

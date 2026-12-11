@@ -115,6 +115,26 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}input{border-radiu
 .mbox .x{position:absolute;top:14px;right:14px;width:38px;height:36px;background:none;border:2px solid #24584c;font-family:var(--px)}
 .mbox .ok{margin-top:16px;background:none;border:2px solid #24584c;padding:10px 18px;font-family:var(--px);letter-spacing:.2em}
 .sugs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));width:min(620px,calc(100% - 20px));display:none;flex-wrap:wrap;gap:6px;justify-content:center;z-index:21}.sugs.on{display:flex}.sugs small{width:100%;text-align:center;font-family:var(--px);font-size:10px;letter-spacing:.15em;color:#ffd23f}.sugs button{font:inherit;font-size:15px;background:#1d4a2a;color:#ffd23f;border:2px solid #6fbf3a;padding:6px 12px;cursor:pointer}.sugs button:hover{background:#2a6a3a}
+.grade{position:fixed;left:50%;top:15%;z-index:65;pointer-events:none;display:none;text-align:center;width:min(92vw,460px);transform:translateX(-50%)}
+.grade.on{display:block;animation:gIn .42s cubic-bezier(.2,1.7,.4,1) both,gOut .32s ease-in 1.45s forwards}
+.grade.miss.on{animation:gIn .3s ease-out both,gShk .4s .3s,gOut .32s ease-in 1.35s forwards}
+.grade .gw{font-family:var(--px);font-size:11px;letter-spacing:.25em;color:#e8fbff;opacity:.85;text-shadow:2px 2px 0 #0d2a12}
+.grade .gx{font-family:var(--px);font-size:clamp(34px,10vw,54px);line-height:1.05;color:var(--gc);text-shadow:3px 3px 0 #0d2a12,0 0 22px var(--gc);margin:2px 0 4px;letter-spacing:.04em}
+.grade .gt{display:inline-block;font-family:var(--px);font-size:13px;letter-spacing:.18em;color:#0d2a12;background:var(--gc);padding:5px 12px;box-shadow:3px 3px 0 #0d2a12}
+.grade .ga{font-size:20px;color:#fffbe0;text-shadow:2px 2px 0 #0d2a12;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grade .gp{display:flex;gap:7px;justify-content:center;margin:8px 0 4px}
+.grade .gp i{width:20px;height:20px;background:rgba(13,42,18,.7);border:2px solid rgba(232,251,255,.35);display:block}
+.grade .gp i.f{background:var(--gc);border-color:#fffbe0;box-shadow:0 0 10px var(--gc);animation:gPip .28s steps(4) both}
+.grade .gs{font-family:var(--px);font-size:22px;color:var(--gc);text-shadow:2px 2px 0 #0d2a12}
+.grade .gr{position:absolute;left:50%;top:48%;width:340px;height:340px;margin:-170px 0 0 -170px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--gc) 0 9deg,transparent 9deg 24deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.grade.top .gr{animation:gRay 1.8s linear both}
+.grade{top:auto;bottom:calc(120px + var(--sb));width:min(86vw,360px);background:rgba(9,28,24,.92);border:3px solid var(--gc);padding:10px 12px 12px;box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 26px var(--gc)}.grade .gx{font-size:clamp(28px,8vw,40px)}.grade .ga{font-size:17px}.grade .gp i{width:16px;height:16px}.grade .gs{font-size:18px}
+@keyframes gIn{0%{opacity:0;transform:translateX(-50%) scale(.25) rotate(-9deg)}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(0)}}
+@keyframes gOut{to{opacity:0;transform:translateX(-50%) translateY(-28px) scale(.92)}}
+@keyframes gShk{20%,60%{margin-left:-10px}40%,80%{margin-left:10px}}
+@keyframes gPip{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes gRay{0%{opacity:0;transform:rotate(0)}15%{opacity:.5}100%{opacity:0;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.grade.on,.grade.miss.on{animation:gOut .3s 1.5s forwards}.grade .gp i.f,.grade.top .gr{animation:none}}
 .toast{position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);background:var(--panel2);border:2px solid var(--aqua);padding:8px 14px;font-family:var(--px);font-size:11px;letter-spacing:.15em;z-index:70;display:none;max-width:calc(100% - 30px);text-align:center}
 .wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;font-family:var(--px);letter-spacing:.3em;color:#cfeee6;background:rgba(10,40,36,.6)}
 @media (max-width:600px){.ib{top:calc(68px + var(--st))}.ib button{width:32px;height:28px}.cat{top:calc(104px + var(--st));padding:8px 12px 10px}.cat .f{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.corner{padding:4px 10px}.corner b{font-size:19px}}
@@ -208,7 +228,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}input{border-radiu
   <ol><li>Answer the category before the mud ball splats on you.</li><li>Rarer answers get you closer to an extra heart.</li><li>No reusing answers for the current category.</li></ol>
   <button class="ok" id="howOk">GOT IT</button><button class="x" id="howX" aria-label="Close how to play">X</button>
 </div></div>
-<div class="toast clip" id="toast"></div>
+<div class="toast clip" id="toast"></div><div class="grade" id="grade" aria-live="polite"><div class="gr"></div><div class="gw" id="gW"></div><div class="gx" id="gX"></div><div class="gt" id="gT"></div><div class="ga" id="gA"></div><div class="gp" id="gP"></div><div class="gs" id="gS"></div></div>
 <div class="sugs" id="sugs"></div>
 
 <script>
@@ -543,8 +563,18 @@ $("bar").onsubmit=e=>{e.preventDefault();if(!S||S.turn!==ME.id)return;const v=$(
 $("sugs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!S||S.turn!==ME.id)return;$("ans").value=b.dataset.s;sendAns(b.dataset.s)});
 $("ans").addEventListener("input",()=>{if(sugFor!==null&&$("ans").value.trim()!==sugFor){sugFor=null;hideSugs()}});
 function rejected(why){$("bar").classList.remove("shake");void $("bar").offsetWidth;$("bar").classList.add("shake");sfx.bad();toast(why.toUpperCase(),1600);says[ME.id]={t:$("ans").value,bad:1,at:Date.now()};$("ans").select()}
+const GWORD=["","MEH","OK","NICE!","GREAT!","AMAZING!"];
+function showGrade(o){const g=document.getElementById("grade");if(!g)return;const miss=!o.T,p=miss?0:o.T.p,n=miss?0:Math.max(1,Math.min(5,Math.round(p/20))),col=miss?"#c9a46a":o.T.c;
+ g.style.setProperty("--gc",col);document.getElementById("gW").textContent=o.who||"YOUR ANSWER";
+ document.getElementById("gX").textContent=miss?"SPLAT!":GWORD[n];document.getElementById("gT").textContent=miss?(o.why||"NOT IN THE POND"):o.T.n;
+ document.getElementById("gA").textContent=o.a?`“${o.a}”`:"";
+ document.getElementById("gP").innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=n?"f":""}" style="animation-delay:${.32+i*.1}s"></i>`).join("");
+ const gs=document.getElementById("gS");gs.textContent="+0";clearInterval(showGrade.iv);if(p){let v=0;const t0=performance.now();showGrade.iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0-350)/600);if(k<0)return;v=Math.round(p*(1-Math.pow(1-k,3)));gs.textContent="+"+v;if(k>=1)clearInterval(showGrade.iv)},30)}
+ g.className="grade";void g.offsetWidth;g.className="grade on"+(miss?" miss":"")+(n>=5?" top":"");
+ clearTimeout(showGrade.t);showGrade.t=setTimeout(()=>g.className="grade",1900);
+ try{if(n>=4&&navigator.vibrate)navigator.vibrate(n>=5?[20,40,30]:15)}catch(e){}}
 function onEvent(ev,prev){const nm=id=>(S.players.find(p=>p.id===id)||{}).name||"?";
- if(ev.t==="pass"){says[ev.from]={t:ev.a,tier:ev.tier,at:Date.now()};delete typing[ev.from];ballFrom={id:ev.from,at:performance.now()};sfx.pass();if(ev.gained){toast(`${nm(ev.from).toUpperCase()} EARNED AN EXTRA HEART`);sfx.heart()}if(ev.to===ME.id)sfx.turn();if(ev.from===ME.id)$("ans").value=""}
+ if(ev.t==="pass"){says[ev.from]={t:ev.a,tier:ev.tier,at:Date.now()};showGrade({T:TIER[ev.tier],a:ev.a,who:ev.from===ME.id?"YOUR ANSWER":(nm(ev.from).toUpperCase()+"’S ANSWER")});delete typing[ev.from];ballFrom={id:ev.from,at:performance.now()};sfx.pass();if(ev.gained){toast(`${nm(ev.from).toUpperCase()} EARNED AN EXTRA HEART`);sfx.heart()}if(ev.to===ME.id)sfx.turn();if(ev.from===ME.id)$("ans").value=""}
  if(ev.t==="pop"){pops.push({id:ev.id,at:performance.now()});sfx.splat();delete typing[ev.id];if(ev.id===ME.id){$("ans").value=""}typing={};says={};
   toast(ev.out?`${nm(ev.id).toUpperCase()} SANK!`:`SPLAT! ${nm(ev.id).toUpperCase()} LOSES A HEART`,1800);if(ev.over)setTimeout(()=>{if(S&&S.phase==="over")sfx.win()},900)}
  if(ev.t==="start"){typing={};says={};sfx.turn()}

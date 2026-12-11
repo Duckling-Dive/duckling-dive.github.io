@@ -96,6 +96,8 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .pw{position:relative}.pw input{padding-right:84px}.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:74px;background:#1d4a22;border:2px solid var(--edge);color:var(--yel);font-family:var(--px);font-size:10px;letter-spacing:.12em;border-radius:0;padding:0}.pw button:active,.pw button[aria-pressed=true]{background:var(--yel);color:#14341c}
 .merr{min-height:22px;color:#ffb070;font-size:18px;margin-bottom:6px;text-align:center}
 .mnote{color:var(--dim);font-size:16px;text-align:center;margin-top:10px}
+.cdown{text-align:center;background:var(--panel2);border:2px solid #2f5a2a;padding:10px;margin:8px 0 14px}.cdown b{display:block;font-family:var(--px);font-size:34px;color:var(--yel);letter-spacing:.08em;margin:6px 0}.cdown small{font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim)}
+.dl{list-style:none;margin:0 0 6px;padding:0;max-height:260px;overflow:auto}.dl li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:2px solid #1f4a22}.dl li .d{font-family:var(--px);font-size:11px;letter-spacing:.1em;color:var(--yel)}.dl li .s{color:var(--dim)}.dl li button{padding:7px 10px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid #2f5a2a}.srow:first-of-type{border-top:0}
 .srow b{display:block;font-family:var(--px);font-size:12px;letter-spacing:.1em;color:var(--yel);font-weight:400}.srow small{display:block;font-size:17px;color:var(--dim);line-height:1.05;margin-top:2px}
 .tg{flex:none;min-width:72px;background:#10260f;border:2px solid var(--edge);color:var(--dim);font-family:var(--px);font-size:11px;letter-spacing:.12em;padding:9px 8px;border-radius:0}.tg[aria-checked=true]{background:var(--yel);color:#14341c;border-color:var(--yel)}.tg.act{color:var(--yel)}
@@ -124,6 +126,20 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
     <div class="mnote" id="aNote">Your duck name shows on the leaderboard, so don't use your real full name.</div>
     <button class="mclose" type="button" id="aClose">CLOSE</button>
   </form>
+</div>
+<div class="modal" id="dayM" role="dialog" aria-modal="true" aria-labelledby="dayH">
+  <div class="mbox clip">
+    <h3 id="dayH">TODAY'S SWIM IS DONE</h3>
+    <div class="sub2" id="dayScore"></div>
+    <div class="cdown"><small>NEXT PUZZLE IN</small><b id="dayCd">--:--:--</b><small>NEW DAY AT MIDNIGHT, PACIFIC TIME</small></div>
+    <div id="dayMain">
+      <button class="big clip" id="dayAgain" type="button">▶ PLAY AGAIN</button>
+      <button class="big clip ghost" id="dayPast" type="button" style="margin-top:10px">PLAY A PAST DAY</button>
+    </div>
+    <div id="dayList" hidden><ol class="dl" id="dayRows"></ol><button class="mclose" type="button" id="dayBack">BACK</button></div>
+    <div class="mnote">Only your first swim each day counts on the leaderboard. Replays and past days are practice.</div>
+    <button class="mclose" type="button" id="dayClose">CLOSE</button>
+  </div>
 </div>
 <div class="modal" id="setM" role="dialog" aria-modal="true" aria-labelledby="setH">
   <div class="mbox clip">
@@ -162,10 +178,10 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
 .flash .big2{font-family:var(--px);font-size:clamp(38px,8vw,76px);color:var(--yel);line-height:1;text-shadow:0 4px 0 #2f7a2a,0 8px 0 #10260f;animation:pop3 .5s .2s steps(5) both}
 .flash .sm2{font-size:clamp(21px,3.2vw,27px);color:#f3f8dc;line-height:1.2;animation:pop3 .4s .45s steps(4) both}
 @keyframes slam{from{transform:scale(.4);opacity:0}}@keyframes pop3{from{transform:scale(1.8);opacity:0}}
-.flash .bar2{width:100%;height:6px;background:#24402a;margin-top:4px}.flash .bar2 i{display:block;height:100%;background:var(--lime);animation:drain 4.5s linear forwards}@keyframes drain{from{width:100%}to{width:0}}
+.flash .bar2{width:100%;height:6px;background:#24402a;margin-top:4px}.flash .bar2 i{display:block;height:100%;background:var(--lime);animation:drain 10s linear forwards}@keyframes drain{from{width:100%}to{width:0}}
 .flash .tap{font-family:var(--px);font-size:10px;letter-spacing:.2em;color:var(--dim)}
 </style>
-<div class="flash" id="flash" role="status" aria-live="polite"><div class="fring"></div><div class="fring"></div><div class="fring"></div><i class="bub" style="left:12%;animation-delay:-.4s"></i><i class="bub" style="left:28%;animation-delay:-1.9s"></i><i class="bub" style="left:71%;animation-delay:-1.1s"></i><i class="bub" style="left:86%;animation-delay:-2.5s"></i><div class="fcard clip"><div class="tag2">QUACK FACT!</div><canvas id="fduck" width="96" height="84"></canvas><div class="big2" id="fbig"></div><div class="sm2" id="fsm"></div><div class="bar2"><i id="fbar"></i></div><div class="tap">TAP TO KEEP SWIMMING</div></div></div>
+<div class="flash" id="flash" role="status" aria-live="polite"><div class="fring"></div><div class="fring"></div><div class="fring"></div><i class="bub" style="left:12%;animation-delay:-.4s"></i><i class="bub" style="left:28%;animation-delay:-1.9s"></i><i class="bub" style="left:71%;animation-delay:-1.1s"></i><i class="bub" style="left:86%;animation-delay:-2.5s"></i><div class="fcard clip"><div class="tag2">QUACK FACT!</div><canvas id="fduck" width="96" height="84"></canvas><div class="big2" id="fbig"></div><div class="sm2" id="fsm"></div><div class="bar2"><i id="fbar"></i></div><div class="tap" id="ftap">READ THIS ONE</div></div></div>
 <div class="tutbg" id="tutbg" role="dialog" aria-modal="true" aria-labelledby="tth">
   <div class="tut clip">
     <div class="step" id="tstep">HOW TO PLAY · 1 OF 5</div>
@@ -394,7 +410,17 @@ const ROUNDS=[
 ];
 
 
-ROUNDS.splice(0,ROUNDS.length,...[0,2,4,5,6].map(i=>ROUNDS[i]));const NR=ROUNDS.length;
+const ROUNDS_ALL=ROUNDS.slice(),NR=5,LAUNCH="2026-12-10";
+const pstKey=(d=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+function secsToReset(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return 86400-(((+p.hour)%24)*3600+ +p.minute*60+ +p.second)}
+function hashK(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rngFor(k){let a=hashK(k);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function setPuzzle(k){const rnd=rngFor(k),idx=ROUNDS_ALL.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}ROUNDS.splice(0,ROUNDS.length,...idx.slice(0,NR).map(i=>ROUNDS_ALL[i]))}
+let playDate=pstKey(),practice=false;setPuzzle(playDate);
+const DAYS=()=>{try{return JSON.parse(localStorage.getItem("dd_days")||"{}")}catch(e){return{}}};
+const saveDay=(k,v)=>{const d=DAYS();if(!d[k]){d[k]=v;try{localStorage.setItem("dd_days",JSON.stringify(d))}catch(e){}}};
+const fmtDay=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase()};
+const prevDay=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(Date.UTC(y,m-1,d-1,12)).toISOString().slice(0,10)};
 const TIERS=[null,
  {n:"SPLASH",p:10,go:30,c:"#c9a46a",line:"A tiny splash. Everybody thought of it."},
  {n:"RINSE",p:30,go:80,c:"#8fd14f",line:"Solid. Swims with the flock."},
@@ -553,6 +579,19 @@ $("tskip").onclick=closeTut;
 document.addEventListener("keydown",e=>{if(!$("tutbg").classList.contains("on"))return;if(e.key==="Escape")closeTut();else if(e.key==="ArrowRight"&&ti<TUT.length-1){ti++;tutShow()}else if(e.key==="ArrowLeft"&&ti>0){ti--;tutShow()}});
 function seenTut(){try{return localStorage.getItem("dd_tut")==="1"}catch(e){return false}}
 $("htpBtn").onclick=()=>openTut(null);
+let cdT=null;
+function openDay(){$("dayList").hidden=true;$("dayMain").hidden=false;$("dayM").classList.add("on");dayRender();clearInterval(cdT);cdT=setInterval(dayRender,500)}
+function closeDay(){$("dayM").classList.remove("on");clearInterval(cdT)}
+function dayRender(){const t=pstKey(),rec=DAYS()[t];
+ if(!rec){$("dayH").textContent="NEW PUZZLE READY!";$("dayScore").textContent="A fresh day just started.";$("dayCd").textContent="00:00:00";$("dayAgain").textContent="▶ PLAY TODAY'S SWIM";$("dayAgain").dataset.official="1"}
+ else{$("dayH").textContent="TODAY'S SWIM IS DONE";$("dayScore").textContent=`${fmtDay(t)} · ${rec.score} pts · ${rec.clean}% clean`;$("dayAgain").textContent="▶ PLAY AGAIN (PRACTICE)";delete $("dayAgain").dataset.official;
+  const s=secsToReset(),f=n=>String(n).padStart(2,"0");$("dayCd").textContent=`${f(Math.floor(s/3600))}:${f(Math.floor(s/60)%60)}:${f(s%60)}`}}
+$("dayAgain").onclick=()=>{practice=!$("dayAgain").dataset.official;playDate=pstKey();closeDay();startGame()};
+$("dayClose").onclick=closeDay;$("dayBack").onclick=()=>{$("dayList").hidden=true;$("dayMain").hidden=false};
+$("dayPast").onclick=()=>{const days=DAYS(),rows=[];let k=prevDay(pstKey());for(let i=0;i<60&&k>=LAUNCH;i++,k=prevDay(k)){const rec=days[k];rows.push(`<li><span class="d">${fmtDay(k)}</span><span class="s">${rec?`${rec.score} pts · ${rec.clean}%`:"not played"}</span><button type="button" data-d="${k}">PLAY</button></li>`)}
+ $("dayRows").innerHTML=rows.join("")||'<li><span class="s" style="grid-column:1/-1">No past days yet. Come back tomorrow!</span></li>';$("dayMain").hidden=true;$("dayList").hidden=false};
+$("dayRows").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;practice=true;playDate=b.dataset.d;closeDay();startGame()};
+{const tg=document.querySelector(".tag"),setTag=()=>{tg.textContent=`Daily swim · ${fmtDay(pstKey())} · 5 prompts · 2 answers each`};setTag();document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTag();if(phase=="menu"||phase=="end"){playDate=pstKey();setPuzzle(playDate)}}})}
 let SET={scan:true,calm:false,flash:true,big:false};try{Object.assign(SET,JSON.parse(localStorage.getItem("dd_set")||"{}"))}catch(e){}
 function applySet(){document.body.classList.toggle("nosc",!SET.scan);document.body.classList.toggle("calm",SET.calm);document.body.classList.toggle("bigtxt",SET.big);
  [["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"]].forEach(([id,k])=>{$(id).setAttribute("aria-checked",SET[k]);$(id).textContent=SET[k]?"ON":"OFF"});
@@ -565,9 +604,9 @@ $("setAcct").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}e
 $("go").onclick=()=>{if(seenTut())start();else openTut(start)};$("again").onclick=start;
 function start(){let played=false;try{played=!!localStorage.getItem("dd_played")}catch(e){}
  if(sb&&!me&&played){gateStart=true;openAcct("up");$("aSub").textContent="Your first swim was free. Make a free duck account to keep playing.";return}
- try{localStorage.setItem("dd_played","1")}catch(e){}
- startGame()}
-function startGame(){mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();prompt()}
+ proceed()}
+function proceed(){const t=pstKey();if(DAYS()[t]){openDay();return}practice=false;playDate=t;startGame()}
+function startGame(){setPuzzle(playDate);try{localStorage.setItem("dd_played","1")}catch(e){}mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();prompt()}
 function prompt(){const R=ROUNDS[r];phase="count";sq();show("reveal",0);const F=mode=="flock";$("card").classList.toggle("odd",!F);$("cm").textContent=F?"FLOCK CALL":"ODD DUCK";$("ch").textContent=F?"▶ say the MOST OBVIOUS answer · common swims farther":"▶ now the RAREST answer you can · rare swims farther";
  $("ck").textContent=`PROMPT ${r+1} OF ${NR}`;$("cp").textContent=R.prompt;$("cf").textContent=R.fact;$("cs").textContent="Source: "+R.src;
  const c=$("card");c.style.display="none";void c.offsetWidth;c.style.display="block";setCam();
@@ -615,7 +654,9 @@ function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T
  $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==NR-1?"SEE MY POND ▶":"NEXT PROMPT ▶";
  const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
 const FACTS=[["771,480","people were counted homeless in the U.S. on one night in 2024, a record high."],["1 IN 3","unhoused San Diegans is 55 or older."],["72%","drop in unsheltered family homelessness in San Diego County in 2025."],["81%","of unhoused people surveyed became homeless right here in San Diego County."],["4.2 MILLION","youth and young adults face homelessness on their own each year in the U.S."],["2 MILLION+","meals handed out by the Lucky Duck Foundation."],["1 IN 30","teens ages 13 to 17 experiences homelessness on their own in a year."]];
-let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,4500);f.onclick=go}
+let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,10000);const t0=Date.now();let tick=null;const hint=$("ftap");hint.textContent="READ THIS ONE · 3";hint.style.color="";
+ tick=setInterval(()=>{const left=Math.ceil((3000-(Date.now()-t0))/1000);if(left>0)hint.textContent="READ THIS ONE · "+left;else{hint.textContent="TAP TO KEEP SWIMMING";hint.style.color="var(--yel)";clearInterval(tick)}},200);
+ f.onclick=()=>{if(Date.now()-t0>=3000){clearInterval(tick);go()}}}
 $("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<NR){if(SET.flash)flashFact(prompt);else prompt()}else end()}};
 function zoneName(){let n=ZONES[0][1];for(const [z,nm] of ZONES)if(duckX>=z)n=nm;return n}
 function rank(s){return s>=800?"GOLDEN DUCKLING":s>=600?"SQUEAKY CLEAN":s>=420?"STRONG SWIMMER":s>=220?"PADDLER":"MUDDY HATCHLING"}
@@ -633,7 +674,7 @@ function drawPond(){const c=$("ePond").getContext("2d"),W=320,p=cleanP;c.imageSm
  drawDuck(c,144,40,2,mudLevel(),false,null);c.fillStyle=grad(WAT,p);c.fillRect(146,63,28,8);c.fillStyle="#e8fbff";c.globalAlpha=.7;c.fillRect(141,63,38,1);c.globalAlpha=1;
  if(p>.85){c.fillStyle="#fff";[[134,44],[182,50],[160,36]].forEach(([x,y])=>{c.fillRect(x,y,2,2)})}}
 function countUp(el,to,suf,ms){const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)})(t0)}
-function end(){phase="end";show("reveal",0);r=NR;sq();$("hud").classList.add("off");
+function end(){phase="end";saveDay(playDate,{score,clean:Math.round(cleanP*100)});show("reveal",0);r=NR;sq();$("hud").classList.add("off");
  const pc=Math.round(cleanP*100),gold=log.filter(l=>l.pts==100).length;drawPond();
  $("eZone").textContent=zoneName();$("eRank").textContent=rank(score);
  $("eFog").style.width="100%";$("ePin").style.left="0%";setTimeout(()=>{$("eFog").style.width=(100-pc)+"%";$("ePin").style.left=pc+"%"},80);
@@ -670,7 +711,7 @@ $("acctF").onsubmit=async e=>{e.preventDefault();const n=$("aUser").value.trim()
  try{if(mode2=="up"){const {data:t}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();if(t)throw new Error("That duck name is taken. Try another.");
    const {error}=await sb.auth.signUp({email:fakeEmail(n),password:pw,options:{data:{username:n,full_name:$("aReal").value.trim(),email:$("aMail").value.trim()}}});if(error)throw error}
   else{const {error}=await sb.auth.signInWithPassword({email:fakeEmail(n),password:pw});if(error){const {data:pr}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();throw new Error(pr?"Wrong password for that duck name.":"No duck with that name yet. Tap CREATE ACCOUNT above.")}}
-  await loadMe();const ps=pendingSave;$("acctM").classList.remove("on");pendingSave=null;$("aSub").textContent="Save your scores and get on the leaderboard.";if(gateStart){gateStart=false;startGame()}else if(ps)await saveScore(ps)}
+  await loadMe();const ps=pendingSave;$("acctM").classList.remove("on");pendingSave=null;$("aSub").textContent="Save your scores and get on the leaderboard.";if(gateStart){gateStart=false;proceed()}else if(ps)await saveScore(ps)}
  catch(err){let m=err.message||"Something went wrong.";if(/fetch|network|load failed/i.test(m))m="Can't reach the leaderboard right now. Check your connection and try again.";if(/already registered|Database error/i.test(m))m="That duck name is taken. Try another.";$("aErr").textContent=m}
  finally{$("aGo").disabled=false;setTab(mode2)}};
 async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up");return}
@@ -680,6 +721,7 @@ async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up
  lastSaved=rec;const {count}=await sb.from("leaderboard").select("*",{count:"exact",head:true}).gt("score",rec.score);
  $("saveLine").textContent=`Saved! You're #${(count||0)+1} on the leaderboard, ${me.name}.`}
 function endSave(){const rec={score,clean:Math.round(cleanP*100)};
+ if(practice){$("saveLine").textContent=`Practice run · ${fmtDay(playDate)} puzzle · not on the leaderboard.`;return}
  if(!sb){$("saveLine").textContent="";return}
  if(me)saveScore(rec);else{$("saveLine").innerHTML='<button type="button" id="saveBtn">SAVE MY SCORE TO THE LEADERBOARD</button>';$("saveBtn").onclick=()=>saveScore(rec)}}
 async function openLb(){$("lbM").classList.add("on");$("lbList").innerHTML="<li><span></span><span>Loading…</span></li>";
@@ -690,7 +732,7 @@ async function openLb(){$("lbM").classList.add("on");$("lbList").innerHTML="<li>
  $("lbList").innerHTML=data.map((d,i)=>`<li class="${me&&d.username===me.name?"me":""}"><span class="rk">#${i+1}</span><span>${esc(d.username)}</span><span class="cl">${d.clean}%</span><span class="sc">${d.score}</span></li>`).join("")}
 $("lbBtn").onclick=openLb;$("endLb").onclick=openLb;$("lbClose").onclick=()=>$("lbM").classList.remove("on");
 function alertish(t){$("saveLine").textContent=t}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("setM").classList.remove("on");if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("setM").classList.remove("on");closeDay();if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
 loadMe();
 $("copy").onclick=async()=>{const t=`Duckling Dive 🦆 My duck reached ${zoneName()}! ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\nduckling-dive.github.io`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
 </script>

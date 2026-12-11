@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#123a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Duck Squad · Multiplayer · Duckling Dive</title>
+<meta name="description" content="Duck Squad is Duckling Dive's multiplayer word game. Name an answer and pass the mud ball before it splats. Play with friends or join a public pond. Last duck floating wins.">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACSklEQVR42u3dL07DcBjH4W/JBA48gmUKBbsACPwsaA5BAidAcAMMmksgxgUWFIrMcAAckgOwioa2a397HrmQ/f3k3fJuLdXxYhbYZM9TgDgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHPRpUsbDWD+edHr909sPkwPEgTgQB+JAHIiDoavGdWafrvcZsf8wORAH4kAciANxIA7i9xzjcnS52nj51+u80fWsz/cb/f307cfkwNsK4kAcIA7EgTiIPUebmu4z2lK3Fxnm/sPkQByIA3EgDsSBOIjjVuJ4ljKOZzE5EAfiQByIA3EgDmLPEecnNTnwtoI4QByIA3EgDrJze46h/Q4jfv9hciAOxIE4EAfiQBzEniP2GSltL2JyIA7EgTgQB+JAHGSnz0O6rX3G9+e60+s/mE1NDhAH4kAciANxIA7i/630oW4P0db+o+56yt5/mByIA3EgDsSBOBAHcdxKHLeSIs7bYXIgDsSBOBAH4kAcxJ4j9h9xHlK8rSAOEAfi4L8mh4urrd6Bd69Bkm2/CiYH4zpuZb48bfT3q4txT5qmj9fkYKiT4+Xm4e+l18/3XdxYn7dVqj6fQ5ODWtXZ092I7q7PHD5zIA7EgT2H92yTA3GAOBAH4kAciIMMfs9R6je3bsvkIDvxrSw+cyAOxIE4EAfiAHEgDsSBOBAHKeLX577hLO+2TA7iW1l85kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDhAH4kAciANxIA6G7ReNjmiFy6OaFgAAAABJRU5ErkJggg==">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(14,40,36,.94);--panel2:rgba(10,30,28,.96);--edge:#3f9a7a;--edge2:#6fbf3a;--yel:#ffd23f;--lime:#b6f04a;--aqua:#6fe0ff;--pink:#ff6f91;--text:#f3f8dc;--dim:#9cc4a8;--mud:#8a6a3a;
+--px:"Silkscreen",monospace;--mono:"VT323",monospace;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#0f3a3a;color:var(--text);font-family:var(--mono);font-size:20px;-webkit-text-size-adjust:100%}
+body{overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}input{border-radius:0;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.clip{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+#bg,#cv{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
+.hide{display:none!important}
+/* ---------- lobby page ---------- */
+#home{position:fixed;inset:0;overflow-y:auto;z-index:10;padding:calc(18px + var(--st)) 14px calc(40px + var(--sb))}
+.logo{font-family:var(--px);text-align:center;font-size:clamp(38px,8vw,76px);color:var(--yel);line-height:1;text-shadow:0 4px 0 #2f7a2a,0 8px 0 #183d1c,0 0 30px rgba(255,210,63,.35);margin-top:24px}
+.logo a{color:inherit;text-decoration:none}
+.sub{font-family:var(--px);text-align:center;color:var(--aqua);letter-spacing:.5em;font-size:clamp(13px,2.4vw,18px);margin-top:16px;text-shadow:0 0 12px rgba(111,224,255,.5)}
+.desc{max-width:520px;margin:12px auto 0;text-align:center;font-size:20px;line-height:1.15;color:#e6f6ee;text-shadow:0 2px 3px #000a}
+.mball{display:block;margin:10px auto 0;width:72px;height:56px;image-rendering:pixelated}
+.panel{max-width:470px;margin:18px auto 0;background:var(--panel2);border:2px solid #24584c;padding:16px 16px 18px}
+.ph{display:flex;align-items:center;gap:10px;font-family:var(--px);font-size:12px;letter-spacing:.3em}
+.ph:after{content:"";flex:1;border-top:2px dotted #2f6a5c;order:1}.ph .lnk{order:2;background:none;border:0;border-bottom:2px solid var(--aqua);color:var(--aqua);font-family:var(--px);font-size:11px;letter-spacing:.15em;padding:0}
+.lbl{font-family:var(--px);font-size:10px;letter-spacing:.25em;color:var(--dim);margin:14px 0 6px}
+.inp{width:100%;background:#0a201d;border:2px solid #2f6a5c;padding:10px 12px;font-family:var(--mono);font-size:24px;color:var(--text);outline:0}
+.inp:focus{border-color:var(--aqua)}.inp::placeholder{color:#5f8a80}
+.buds{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.bud{background:#0c2623;border:2px solid #1f4a42;padding:6px 2px 4px;text-align:center;font-family:var(--px);font-size:8px;letter-spacing:.08em;color:var(--dim)}
+.bud canvas{display:block;margin:0 auto 4px;width:40px;height:33px;image-rendering:pixelated}
+.bud small{display:block;font-size:7px;opacity:.7;margin-top:2px}
+.bud.on{border-color:var(--aqua);color:#fff;box-shadow:0 0 0 1px var(--aqua) inset}.bud.lock{cursor:not-allowed}.bud.lock canvas{filter:brightness(0) opacity(.35)}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sz{background:#0c2623;border:2px solid #1f4a42;padding:8px 0;font-family:var(--px);font-size:13px;letter-spacing:.1em}.sz.on{border-color:var(--yel);color:var(--yel)}
+.hint{font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim);text-align:center;margin:8px 0}
+.btn{display:block;width:100%;background:#0c2623;border:2px solid #2f6a5c;padding:12px;font-family:var(--px);font-size:15px;letter-spacing:.2em;text-align:center}
+.btn small{display:block;font-size:9px;letter-spacing:.15em;color:var(--dim);margin-top:4px}
+.btn.y{background:var(--yel);color:#183d1c;border-color:#183d1c;box-shadow:0 5px 0 #2f7a2a}.btn.y small{color:#2e5a24}.btn.y:active{transform:translateY(3px);box-shadow:0 2px 0 #2f7a2a}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px}.row .inp{flex:1;text-transform:uppercase;letter-spacing:.3em}.row .btn{width:auto;padding:0 18px}
+.err{color:var(--pink);font-size:18px;min-height:20px;margin-top:6px;text-align:center}
+.rooms{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}
+.rooms li{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #1f4a42;padding:7px 4px}
+.rooms .c{font-family:var(--px);font-size:13px;color:var(--aqua);letter-spacing:.1em;width:58px}.rooms .h{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rooms .s{font-family:var(--px);font-size:9px;color:var(--dim);letter-spacing:.1em}.rooms button{background:none;border:0;font-family:var(--px);font-size:11px;color:var(--yel);letter-spacing:.1em}
+.rooms button:disabled{color:#5f8a80}.rooms .none{justify-content:center;color:var(--dim)}
+.back{display:block;text-align:center;margin:20px auto 0;font-family:var(--px);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.foot{text-align:center;font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim);margin-top:14px}
+/* ---------- room ---------- */
+#room{position:fixed;inset:0;z-index:10}
+.corner{position:fixed;top:calc(10px + var(--st));background:var(--panel);border:2px solid #24584c;padding:5px 14px 6px;z-index:20;min-width:110px}
+.corner small{display:block;font-family:var(--px);font-size:9px;letter-spacing:.25em;color:var(--dim)}.corner b{font-family:var(--px);font-weight:400;font-size:22px;letter-spacing:.08em}
+#cL{left:12px;color:var(--aqua);border:2px solid #24584c}#cL b{color:var(--aqua)}#cR{right:12px;text-align:right}#cR b{color:var(--pink)}
+.ib{position:fixed;top:calc(70px + var(--st));z-index:20;display:flex;gap:6px}.ib button{background:var(--panel);border:2px solid #24584c;width:36px;height:32px;font-family:var(--px);font-size:13px;padding:0}
+#ibL{left:12px}#ibR{right:12px}
+.rtitle{position:fixed;top:calc(24px + var(--st));left:50%;transform:translateX(-50%);text-align:center;z-index:15;pointer-events:none;transition:opacity .3s}
+.rtitle .logo{font-size:clamp(26px,6vw,52px);margin:0}.rtitle .sub{margin-top:8px;font-size:clamp(10px,2vw,14px)}
+.cat{position:fixed;top:calc(64px + var(--st));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--panel2);border:2px solid #24584c;padding:10px 16px 12px;z-index:16;display:none}
+.cat small{font-family:var(--px);font-size:10px;letter-spacing:.3em;color:var(--pink)}.cat small.new{color:var(--yel)}
+.cat h2{font-family:var(--mono);font-weight:400;font-size:clamp(22px,4vw,30px);margin:2px 0 0;line-height:1.05;color:#fff}
+.cat .f{font-size:16px;color:#bfe3cf;line-height:1.1;margin-top:6px;border-top:1px dashed #24584c;padding-top:6px}.cat .f b{font-family:var(--px);font-weight:400;font-size:9px;letter-spacing:.2em;color:var(--lime);margin-right:6px}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:14}
+.tag{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap}
+.tag .nm{font-family:var(--px);font-size:10px;letter-spacing:.06em;color:#e9f6ef;text-shadow:0 1px 0 #000,0 0 4px #000}
+.tag .hp{font-size:12px;color:var(--pink);letter-spacing:1px;line-height:1;text-shadow:0 1px 0 #000}.tag .hp i{font-style:normal;color:#3d4f4a}
+.tag.me .nm{color:var(--yel)}.tag.out{opacity:.45}.tag.host .nm:after{content:" ★";color:var(--yel)}
+.say{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:var(--mono);font-size:22px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;text-align:center}
+.say small{display:block;font-family:var(--px);font-size:9px;letter-spacing:.2em}.say.typing{color:#cfe;opacity:.85}.say.bad{color:var(--pink)}
+.turn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));font-family:var(--px);font-size:11px;letter-spacing:.2em;color:var(--dim);z-index:16;text-shadow:0 1px 2px #000;white-space:nowrap;display:none}
+.turn b{color:var(--pink);font-weight:400}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));width:min(620px,calc(100% - 20px));display:none;gap:8px;align-items:stretch;z-index:20}
+.heart{width:58px;height:58px;flex:none;position:relative;background:var(--panel2);border:2px solid #24584c;border-radius:50%}
+.heart svg{position:absolute;inset:3px}.heart b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--px);font-weight:400;font-size:14px;color:var(--pink)}
+.bar .inp{flex:1;font-size:26px;border-color:#24584c}.bar .inp:disabled{color:#7fa59a}
+.bar .send{background:var(--pink);border:0;color:#2a0c18;font-family:var(--px);font-size:14px;letter-spacing:.15em;padding:0 18px}.bar .send:disabled{background:#3a4e4a;color:#7fa59a}
+.bar.mine .inp{border-color:var(--yel);box-shadow:0 0 0 2px rgba(255,210,63,.25)}
+.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));width:min(620px,calc(100% - 20px));z-index:20;display:none}
+.knobs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.knob{background:var(--panel2);border:2px solid #24584c;text-align:center;padding:6px 2px}
+.knob small{display:block;font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim)}
+.knob div{display:flex;justify-content:space-between;align-items:center;margin-top:4px}.knob button{background:none;border:0;color:var(--dim);font-size:16px;padding:0 6px}.knob b{font-family:var(--px);font-weight:400;font-size:17px;color:var(--aqua)}
+.knob.ro button{visibility:hidden}.knob .ed{font-family:var(--px);font-size:15px;color:var(--aqua);letter-spacing:.15em}
+.wake{margin-top:6px;width:100%;background:var(--panel2);border:2px solid var(--aqua);padding:18px;font-family:var(--px);font-size:clamp(14px,3vw,20px);letter-spacing:.3em;color:#cfeee6}
+.wake:disabled{border-color:#24584c;color:#6f9a90;cursor:default}.wake:not(:disabled):hover{background:#123a36}
+.cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-family:var(--px);font-size:10px;letter-spacing:.15em;color:var(--dim)}
+.cfoot button{background:var(--panel2);border:1px solid #24584c;font-family:var(--px);font-size:10px;letter-spacing:.15em;padding:5px 9px;color:var(--dim)}
+.rules{position:fixed;z-index:25;background:var(--panel2);border:2px solid #24584c;padding:12px 14px;width:min(330px,calc(100% - 24px));display:none}
+.rules h4{margin:0 0 8px;font-family:var(--px);font-weight:400;font-size:11px;letter-spacing:.3em}
+.rr{display:flex;justify-content:space-between;align-items:center;border:1px solid #1f4a42;padding:6px 10px;margin-top:6px;font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim)}
+.rr span{display:flex;align-items:center;gap:10px}.rr button{background:none;border:0;color:var(--dim);font-size:14px}.rr b{font-family:var(--px);font-weight:400;font-size:15px;color:var(--aqua);min-width:40px;text-align:center}
+.over{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;z-index:22;display:none;width:min(420px,calc(100% - 30px))}
+.over .w{font-family:var(--px);font-size:clamp(28px,7vw,48px);color:var(--pink);text-shadow:0 3px 0 #5a1a2e,0 0 20px rgba(255,111,145,.4);word-break:break-word}
+.over .w2{font-family:var(--px);font-size:11px;letter-spacing:.3em;color:#e6f6ee;margin-top:6px}
+.over .again{margin-top:190px}
+.over .stats{font-size:18px;color:#bfe3cf;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(4,16,14,.72);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mbox{background:var(--panel2);border:2px solid #24584c;padding:22px 24px;width:min(500px,100%);position:relative}
+.mbox .k{font-family:var(--px);font-size:10px;letter-spacing:.3em;color:var(--aqua)}
+.mbox h3{font-family:var(--px);font-weight:400;font-size:26px;margin:6px 0 14px;color:#fff;text-shadow:2px 0 0 var(--pink),-2px 0 0 var(--aqua)}
+.mbox ol{margin:0;padding:0;list-style:none;counter-reset:n}.mbox li{counter-increment:n;display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #24584c;font-size:21px;line-height:1.15}
+.mbox li:before{content:counter(n) ".";font-family:var(--px);font-size:13px;color:var(--aqua);padding-top:3px}
+.mbox .x{position:absolute;top:14px;right:14px;width:38px;height:36px;background:none;border:2px solid #24584c;font-family:var(--px)}
+.mbox .ok{margin-top:16px;background:none;border:2px solid #24584c;padding:10px 18px;font-family:var(--px);letter-spacing:.2em}
+.toast{position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);background:var(--panel2);border:2px solid var(--aqua);padding:8px 14px;font-family:var(--px);font-size:11px;letter-spacing:.15em;z-index:70;display:none;max-width:calc(100% - 30px);text-align:center}
+.wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:30;font-family:var(--px);letter-spacing:.3em;color:#cfeee6;background:rgba(10,40,36,.6)}
+@media (max-width:600px){.ib{top:calc(68px + var(--st))}.ib button{width:32px;height:28px}.cat{top:calc(104px + var(--st));padding:8px 12px 10px}.cat .f{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.corner{padding:4px 10px}.corner b{font-size:19px}}
+@media (max-height:620px){.rtitle .sub{display:none}.cat .f{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="scan"></div>
+
+<!-- ================= HOME / LOBBY ================= -->
+<div id="home">
+  <div class="logo"><a href="../">DUCKLING DIVE</a></div>
+  <div class="sub">DUCK SQUAD</div>
+  <canvas class="mball" id="hball" width="36" height="28"></canvas>
+  <div class="desc">Duckling Dive's multiplayer word game. Name an answer and pass the mud ball before it splats. Play with friends or join a public pond. Last duck floating wins.</div>
+
+  <div class="panel clip">
+    <div class="ph"><span>WHO'S SWIMMING</span><button class="lnk" id="hHow">HOW TO PLAY</button></div>
+    <div class="lbl">YOUR NAME</div>
+    <input class="inp" id="nm" maxlength="16" placeholder="what the pond calls you" autocomplete="off" spellcheck="false">
+    <div class="buds" id="buds"></div>
+    <div class="lbl" style="margin-top:12px">DUCK BUDDIES UNLOCK WITH YOUR DAILY DUCKLING DIVE STREAK · YOURS: <b id="streak" style="color:var(--yel);font-weight:400">0</b></div>
+  </div>
+
+  <div class="panel clip">
+    <div class="ph"><span>PLAY NOW</span></div>
+    <div class="sizes" style="margin-top:12px" id="sizes"><button class="sz" data-s="2">1V1</button><button class="sz" data-s="3">3S</button><button class="sz on" data-s="6">4–6</button><button class="sz" data-s="10">8–10</button></div>
+    <div class="hint" id="szHint">4 TO 6 PLAYERS</div>
+    <button class="btn y clip" id="qp">QUICK PLAY<small>JUMP INTO AN OPEN POND · JUST FOR FUN</small></button>
+  </div>
+
+  <div class="panel clip">
+    <div class="ph"><span>HOST</span></div>
+    <button class="btn y clip" id="host" style="margin-top:12px">▼ HOST A POND ▼</button>
+    <button class="btn" id="vis" style="margin-top:8px">PUBLIC · LISTED<small>ANYONE CAN JOIN FROM THE LIST</small></button>
+  </div>
+
+  <div class="panel clip">
+    <div class="ph"><span>JOIN BY CODE</span></div>
+    <div class="row" style="margin-top:12px"><input class="inp" id="code" maxlength="4" placeholder="ABCD" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="btn y" id="join">JOIN</button></div>
+    <div class="err" id="hErr"></div>
+  </div>
+
+  <div class="panel clip">
+    <div class="ph"><span>PUBLIC PONDS</span><span id="rc" style="order:2;font-size:9px;color:var(--dim)">LOOKING…</span></div>
+    <ul class="rooms" id="rooms"><li class="none">Looking for ponds…</li></ul>
+  </div>
+  <a class="back" href="../">◀ BACK TO DUCKLING DIVE</a>
+  <div class="foot">FOR THE LUCKY DUCKLINGS · SAN DIEGO COUNTY</div>
+</div>
+
+<!-- ================= ROOM ================= -->
+<div id="room" class="hide">
+  <canvas id="cv"></canvas>
+  <div id="tags"></div>
+  <button class="corner clip" id="cL" title="Copy invite link"><small id="cLk">PRIVATE ↔</small><b id="cLc">----</b></button>
+  <div class="corner clip" id="cR"><small id="cRk">READY</small><b id="cRv">0/6</b></div>
+  <div class="ib" id="ibL"><button id="leave" title="Leave pond" aria-label="Leave pond">⏏</button></div>
+  <div class="ib" id="ibR"><button id="snd" title="Sound" aria-label="Turn sound off">♪</button></div>
+  <div class="rtitle" id="rtitle"><div class="logo">DUCKLING DIVE</div><div class="sub">DUCK SQUAD</div></div>
+  <div class="cat clip" id="cat"><small id="catK">CATEGORY 1</small><h2 id="catP"></h2><div class="f" id="catF"></div></div>
+  <div class="turn" id="turn"></div>
+  <form class="bar" id="bar" autocomplete="off">
+    <div class="heart" title="Rare answers fill this. Fill it to earn an extra heart."><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#1f3a36" stroke-width="5"/><circle id="hArc" cx="26" cy="26" r="22" fill="none" stroke="#ff6f91" stroke-width="5" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 26 26)"/></svg><b id="hNum">♥0</b></div>
+    <input class="inp" id="ans" maxlength="40" placeholder="watching…" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" enterkeyhint="send" disabled>
+    <button class="send" id="sendB" type="submit" disabled>SEND</button>
+  </form>
+  <div class="ctl" id="ctl">
+    <div class="knobs">
+      <div class="knob" id="kL"><small>LIVES</small><div><button data-k="lives" data-d="-1" aria-label="fewer lives">◀</button><b id="vL">2</b><button data-k="lives" data-d="1" aria-label="more lives">▶</button></div></div>
+      <div class="knob" id="kM"><small>MIN. TURN</small><div><button data-k="minTurn" data-d="-1" aria-label="shorter min turn">◀</button><b id="vM">8s</b><button data-k="minTurn" data-d="1" aria-label="longer min turn">▶</button></div></div>
+      <div class="knob" id="kS"><small>SEATS</small><div><button data-k="seats" data-d="-1" aria-label="fewer seats">◀</button><b id="vS">6</b><button data-k="seats" data-d="1" aria-label="more seats">▶</button></div></div>
+      <button class="knob" id="kR" type="button"><small>RULES</small><div style="justify-content:center"><span class="ed">EDIT</span></div></button>
+    </div>
+    <button class="wake" id="wake">▼ DROP THE MUD BALL ▼</button>
+    <div class="cfoot"><span id="seatsTxt">1 READY · 5 OPEN</span><span style="display:flex;gap:6px"><button id="rHow" type="button">HOW TO PLAY</button><button id="inv" type="button">INVITE</button></span></div>
+  </div>
+  <div class="rules clip" id="rules"><h4>HEART RULES</h4>
+    <div class="rr">HEART CAP<span><button data-k="heartCap" data-d="-1" aria-label="lower heart cap">◀</button><b id="vC">5</b><button data-k="heartCap" data-d="1" aria-label="raise heart cap">▶</button></span></div>
+    <div class="rr">POINTS / HEART<span><button data-k="pph" data-d="-1" aria-label="fewer points per heart">◀</button><b id="vP">300</b><button data-k="pph" data-d="1" aria-label="more points per heart">▶</button></span></div>
+    <div class="rr">POND<span><button id="vV" style="font-family:var(--px);font-size:12px;color:var(--aqua);letter-spacing:.15em">PRIVATE</button></span></div>
+  </div>
+  <div class="over" id="over"><div class="w" id="oW"></div><div class="w2">LAST DUCK FLOATING</div><div class="stats" id="oS"></div><button class="btn y clip again" id="again">PLAY AGAIN</button></div>
+  <div class="wait" id="wait">SWIMMING IN…</div>
+</div>
+
+<div class="modal" id="how" role="dialog" aria-modal="true" aria-labelledby="howH"><div class="mbox clip">
+  <div class="k">DUCK SQUAD</div><h3 id="howH">HOW TO PLAY</h3>
+  <ol><li>Answer the category before the mud ball splats on you.</li><li>Rarer answers get you closer to an extra heart.</li><li>No reusing answers for the current category.</li></ol>
+  <button class="ok" id="howOk">GOT IT</button><button class="x" id="howX" aria-label="Close how to play">X</button>
+</div></div>
+<div class="toast clip" id="toast"></div>
+
+<script>
+const ROUNDS=[
+{fact:"On one night in January 2025, about 745,652 people in the U.S. were experiencing homelessness. That was the first year-over-year drop since 2016.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name a place someone might sleep when they don't have a home.",
+ why:"Most people picture the sidewalk, but many unhoused people sleep in cars, shelters, motels or on a friend's couch. Every one of those still counts as not having a home.",
+ a:[[1,"car|vehicle"],[1,"shelter|homeless shelter"],[1,"street|streets|sidewalk"],[1,"tent|encampment"],[1,"park|park bench|bench"],
+ [2,"couch|friends couch|friend's house|friends house|couch surfing"],[2,"bridge|under a bridge|overpass|underpass"],[2,"van|rv|camper|motorhome"],[2,"motel|hotel"],[2,"bus stop|bus|bus station|bus bench"],[2,"beach"],[2,"alley|alleyway"],
+ [3,"canyon"],[3,"riverbed|river|creek|river bed"],[3,"train station|trolley station|trolley|train"],[3,"doorway|storefront|porch"],[3,"abandoned building|abandoned house|vacant building"],[3,"parking garage|parking lot|parking structure"],[3,"church"],[3,"airport"],[3,"hospital|emergency room|er"],
+ [4,"safe parking lot|safe parking"],[4,"transitional housing"],[4,"laundromat"],[4,"stairwell|staircase"],[4,"freeway|highway|freeway shoulder"],[4,"storage unit"],[4,"campground"],[4,"24 hour restaurant|diner|fast food restaurant|mcdonalds"],[4,"library"],
+ [5,"storm drain|tunnel|culvert"],[5,"boat"],[5,"shed|garage"],[5,"rooftop|roof"],[5,"dumpster|dumpster enclosure"],[5,"crawl space"],[5,"bluff|cliff|hillside"],[5,"tree|treehouse"]]},
+{fact:"San Diego County's 2025 count found at least 9,905 people experiencing homelessness, down 7% from 10,605 in 2024. About 81% said they became homeless right here in the county.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a city or community in San Diego County.",
+ why:"Homelessness touches every corner of the county, from downtown to the backcountry. 81% of people surveyed became homeless in San Diego County, so they are our neighbors, not visitors.",
+ a:[[1,"san diego"],[1,"chula vista"],[1,"oceanside"],[2,"escondido"],[2,"carlsbad"],[2,"el cajon"],[2,"la jolla"],[2,"coronado"],[2,"encinitas"],[2,"national city"],
+ [3,"vista"],[3,"san marcos"],[3,"la mesa"],[3,"santee"],[3,"poway"],[3,"imperial beach"],[3,"del mar"],[3,"solana beach"],[3,"pacific beach"],[3,"rancho bernardo"],[3,"mira mesa"],[3,"spring valley"],[3,"lemon grove"],[3,"ocean beach"],[3,"point loma"],[3,"mission valley"],[3,"north park"],[3,"clairemont"],
+ [4,"ramona"],[4,"lakeside"],[4,"fallbrook"],[4,"valley center"],[4,"alpine"],[4,"bonita"],[4,"julian"],[4,"rancho santa fe"],[4,"san ysidro"],[4,"otay mesa"],[4,"scripps ranch"],[4,"carmel valley"],[4,"cardiff|cardiff by the sea"],[4,"bonsall"],[4,"rancho penasquitos|penasquitos"],[4,"hillcrest"],[4,"city heights"],[4,"golden hill"],[4,"tierrasanta"],[4,"sorrento valley"],
+ [5,"borrego springs|borrego"],[5,"jamul"],[5,"pine valley"],[5,"campo"],[5,"pauma valley|pauma"],[5,"descanso"],[5,"potrero"],[5,"jacumba"],[5,"dulzura"],[5,"warner springs"],[5,"boulevard"],[5,"ocotillo wells"],[5,"guatay"],[5,"mount laguna"],[5,"santa ysabel"],[5,"rainbow"],[5,"de luz"],[5,"harbison canyon"],[5,"crest"],[5,"granite hills"],[5,"rancho san diego"]]},
+{fact:"In San Diego County's 2025 count, about 1 in 3 unhoused people were 55 or older, and over half of those seniors were homeless for the first time in their lives.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a monthly bill or cost that makes housing hard to afford.",
+ why:"Many seniors live on a fixed income. When rent or medical costs rise faster than that income, people who were housed their whole lives can lose their homes.",
+ a:[[1,"rent"],[1,"electricity|electric bill|power|power bill"],[1,"groceries|food"],[1,"phone|phone bill|cell phone"],[1,"gas|gasoline"],
+ [2,"water|water bill"],[2,"internet|wifi"],[2,"car payment|car"],[2,"insurance"],[2,"medical bills|medical|hospital bills"],[2,"mortgage"],[2,"utilities"],
+ [3,"medicine|prescriptions|medication"],[3,"car insurance|auto insurance"],[3,"health insurance"],[3,"childcare|daycare|babysitter"],[3,"credit card|credit card bill"],[3,"student loans|student loan"],[3,"bus pass|transit|trolley pass"],[3,"trash|garbage"],[3,"cable|streaming|netflix"],
+ [4,"security deposit|deposit"],[4,"property tax|taxes"],[4,"hoa|hoa fees"],[4,"renters insurance"],[4,"dentist|dental"],[4,"tuition"],[4,"pet food|vet|vet bills"],[4,"laundry"],[4,"car repairs|repairs"],[4,"diapers"],[4,"parking"],
+ [5,"late fees|late fee"],[5,"application fee|rental application fee"],[5,"storage unit"],[5,"payday loan|loan payment"],[5,"toiletries|hygiene products"],[5,"glasses|eyeglasses"],[5,"copays|copay"],[5,"hearing aids"],[5,"pest control"],[5,"moving costs|moving truck"],[5,"court fees|fines|tickets"],[5,"bank fees|overdraft"]]},
+{fact:"San Diego County's 2025 count showed unsheltered family homelessness down 72% and veteran homelessness down 25% from the year before.",src:"Regional Task Force on Homelessness, 2025 Point-in-Time Count",
+ prompt:"Name a job or role that helps someone get back on their feet.",
+ why:"Those big drops came from people doing these jobs every day: outreach workers, case managers, landlords who said yes, and volunteers who showed up.",
+ a:[[1,"social worker"],[1,"volunteer"],[1,"doctor"],[1,"nurse"],[1,"teacher"],
+ [2,"case manager"],[2,"counselor"],[2,"therapist"],[2,"outreach worker|street outreach"],[2,"police officer|police|cop"],[2,"pastor|priest|minister"],[2,"chef|cook"],
+ [3,"lawyer|attorney"],[3,"landlord"],[3,"mentor"],[3,"firefighter|paramedic|emt"],[3,"job coach|career counselor|employment specialist"],[3,"psychologist|psychiatrist"],[3,"dentist"],[3,"barber|hairdresser|hair stylist"],[3,"tutor"],[3,"food bank worker|food bank volunteer"],[3,"shelter worker|shelter staff"],
+ [4,"peer support specialist|peer mentor"],[4,"housing navigator"],[4,"librarian"],[4,"employer|boss|hiring manager"],[4,"translator|interpreter"],[4,"addiction counselor|substance abuse counselor"],[4,"pharmacist"],[4,"bus driver"],[4,"coach"],[4,"donor"],[4,"veterinarian|vet"],
+ [5,"optometrist|eye doctor"],[5,"public defender"],[5,"tax preparer"],[5,"dmv clerk"],[5,"locksmith"],[5,"tailor"],[5,"podiatrist|foot doctor"],[5,"notary"],[5,"bike mechanic"],[5,"financial counselor|financial coach"],[5,"property manager"],[5,"city council member|mayor"]]},
+{fact:"A national study estimated that about 4.2 million youth and young adults experience homelessness on their own in a year, including roughly 1 in 30 teens ages 13 to 17.",src:"Chapin Hall, Voices of Youth Count",
+ prompt:"Name something a teen needs to get through a school day.",
+ why:"Teens without stable housing often couch surf, so classmates may never know. Things most students take for granted, like a shower or a charger, can be the hardest part of the day.",
+ a:[[1,"backpack"],[1,"phone"],[1,"lunch|food"],[1,"pencil|pen"],[1,"water|water bottle"],[1,"shoes"],
+ [2,"notebook|paper"],[2,"laptop|chromebook|computer"],[2,"charger|phone charger"],[2,"breakfast"],[2,"sleep"],[2,"clothes|clean clothes"],[2,"jacket|hoodie|sweatshirt"],[2,"money|cash"],
+ [3,"shower"],[3,"deodorant"],[3,"toothbrush|toothpaste"],[3,"bus pass|ride|transportation"],[3,"calculator"],[3,"wifi|internet"],[3,"friends|a friend"],[3,"textbook|books"],[3,"homework"],[3,"snacks"],[3,"socks"],[3,"headphones|earbuds"],
+ [4,"student id|id card|id"],[4,"glasses|contacts"],[4,"hairbrush|comb"],[4,"locker"],[4,"pe clothes|gym clothes"],[4,"umbrella"],[4,"lip balm|chapstick"],[4,"tissues"],[4,"planner"],[4,"a quiet place to study|quiet place"],
+ [5,"alarm clock|alarm"],[5,"laundry|washing machine"],[5,"hair tie|hair ties"],[5,"pads|tampons|period products"],[5,"bandaid|band aid|bandage"],[5,"safe place to sleep|bed"],[5,"trusted adult|counselor"],[5,"sunscreen"],[5,"power bank|portable charger"],[5,"mailing address|address"]]},
+{fact:"The Lucky Duck Foundation passed 2 million meals handed out to people experiencing homelessness in San Diego County as of March 2025.",src:"The San Diego Sun, March 2025",
+ prompt:"Name a food that's easy to hand out at a food distribution.",
+ why:"Good handout food has to travel, keep without a fridge and be easy to eat without a kitchen. That's harder to plan than it sounds.",
+ a:[[1,"sandwich|sandwiches"],[1,"apple|apples"],[1,"banana|bananas"],[1,"granola bar|granola bars"],[1,"chips"],[1,"water|water bottle"],
+ [2,"orange|oranges"],[2,"burrito|burritos"],[2,"crackers"],[2,"peanut butter|pb&j|pbj|peanut butter and jelly"],[2,"trail mix"],[2,"soup"],[2,"pizza"],[2,"hot dog|hot dogs"],[2,"cookies"],
+ [3,"protein bar|protein bars"],[3,"beef jerky|jerky"],[3,"tuna|tuna pouch"],[3,"oatmeal"],[3,"cereal"],[3,"juice|juice box"],[3,"muffin|muffins"],[3,"nuts|peanuts|almonds"],[3,"burger|hamburger"],[3,"tacos|taco"],[3,"chili"],[3,"bread"],[3,"cheese|string cheese"],
+ [4,"applesauce|applesauce pouch"],[4,"fruit cup|fruit cups"],[4,"raisins"],[4,"ramen|cup of noodles|cup noodles"],[4,"mac and cheese|macaroni"],[4,"tortillas"],[4,"yogurt"],[4,"milk"],[4,"bagel|bagels"],[4,"pasta"],[4,"rice"],[4,"salad"],[4,"wrap|wraps"],
+ [5,"tamales|tamale"],[5,"hard boiled eggs|boiled egg|eggs"],[5,"sardines"],[5,"pudding cup|pudding"],[5,"canned beans|beans"],[5,"baby carrots|carrots"],[5,"pita|hummus"],[5,"burrito bowl"],[5,"empanada|empanadas"],[5,"onigiri|rice ball"],[5,"cheese crackers"],[5,"dried fruit|dried mango"],[5,"meal replacement shake|ensure"]]},
+{fact:"Lucky Duck hands out sleeping-bag coats, a jacket that zips into a sleeping bag. It planned to give out more than 4,500 of them in winter 2024.",src:"The San Diego Sun, December 2024",
+ prompt:"Name an item someone living outside might need in winter.",
+ why:"San Diego winters seem mild, but cold, wet nights are dangerous when you can't go inside. A single dry, warm layer can protect someone's health.",
+ a:[[1,"blanket|blankets"],[1,"jacket|coat"],[1,"sleeping bag"],[1,"socks"],[1,"gloves"],
+ [2,"beanie|hat"],[2,"scarf"],[2,"tent"],[2,"boots|shoes"],[2,"hoodie|sweater|sweatshirt"],[2,"hot food|food"],[2,"water"],
+ [3,"hand warmers|hand warmer"],[3,"tarp"],[3,"raincoat|rain jacket|poncho"],[3,"umbrella"],[3,"thermal underwear|thermals|long johns"],[3,"wool socks"],[3,"hot coffee|coffee|tea|hot chocolate"],[3,"soup"],[3,"mittens"],[3,"flashlight"],[3,"backpack"],
+ [4,"sleeping pad|mat|foam pad"],[4,"emergency blanket|space blanket|mylar blanket"],[4,"pillow"],[4,"lip balm|chapstick"],[4,"lotion"],[4,"phone charger|charger|power bank"],[4,"batteries"],[4,"first aid kit"],[4,"earmuffs"],[4,"neck gaiter|balaclava"],[4,"toothbrush|hygiene kit"],[4,"trash bags|garbage bags"],
+ [5,"sleeping bag coat"],[5,"foot warmers|toe warmers"],[5,"waterproof bag|dry bag"],[5,"cardboard"],[5,"headlamp"],[5,"wet wipes|baby wipes"],[5,"thermos"],[5,"insoles"],[5,"bivy|bivy sack"],[5,"zip ties|bungee cords"],[5,"vitamins"],[5,"reading glasses"]]},
+{fact:"In January 2025, 32,495 U.S. veterans were homeless on a single night. That's the lowest count since tracking began, and 56% fewer than in 2009.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name something a veteran might need after leaving the military.",
+ why:"The drop shows that housing help aimed at veterans works. But leaving the military is a big change, and a job, a home and support all have to line up at once.",
+ a:[[1,"job|a job|work|employment"],[1,"housing|home|apartment|a place to live|place to live"],[1,"money|income|a paycheck|paycheck"],[1,"food"],[1,"health care|healthcare|medical care|doctor|medical"],
+ [2,"therapy|counseling|mental health care|mental health"],[2,"transportation|car|ride|bus pass"],[2,"clothes|clothing"],[2,"education|school|college|gi bill"],[2,"phone"],[2,"id|identification"],[2,"support|support system|community|friends"],[2,"health insurance|insurance"],
+ [3,"job training|training|vocational training"],[3,"resume|resume help"],[3,"benefits|va benefits|veterans benefits"],[3,"disability benefits|disability pay|disability"],[3,"family support|family"],[3,"bank account|bank"],[3,"mentor|a mentor"],[3,"peer support|support group"],[3,"legal help|lawyer"],[3,"substance abuse treatment|rehab|addiction treatment"],[3,"computer|laptop"],[3,"furniture"],[3,"hygiene|shower"],
+ [4,"case manager|social worker"],[4,"interview clothes|suit|work clothes"],[4,"drivers license|driver's license|license"],[4,"birth certificate|social security card"],[4,"work boots|tools"],[4,"housing voucher|voucher|vash|hud-vash"],[4,"childcare|child care"],[4,"dental care|dentist"],[4,"glasses|eyeglasses"],[4,"internet|wifi"],[4,"credit repair|credit"],[4,"budgeting|financial advice|financial counseling"],[4,"purpose|a sense of purpose|sense of purpose"],
+ [5,"security deposit|deposit"],[5,"networking|network"],[5,"certification|certifications"],[5,"apprenticeship"],[5,"tax help"],[5,"service dog"],[5,"prosthetics|prosthetic"],[5,"routine|structure"],[5,"kitchen supplies|dishes|pots and pans"],[5,"bed|mattress"],[5,"hearing aids"],[5,"coaching|one on one coaching"],[5,"skills translation|translating military skills"]]},
+{fact:"On one night in January 2025, 230,366 people in families with children were homeless in the U.S. That's 11% fewer than the year before.",src:"HUD 2025 Annual Homelessness Assessment Report",
+ prompt:"Name something a kid might miss when their family loses their home.",
+ why:"Losing a home means losing the ordinary things that make a kid feel safe. Keeping a kid's school, friends and routine steady can make a huge difference.",
+ a:[[1,"bed|their bed|beds"],[1,"toys|toy"],[1,"friends"],[1,"room|their room|bedroom"],[1,"pet|pets|dog|cat"],[1,"home|house"],[1,"school"],[1,"stuff|belongings|things|their stuff"],
+ [2,"family|parents"],[2,"stuffed animal|stuffed animals|teddy bear|blanket"],[2,"clothes"],[2,"books"],[2,"video games|games|xbox|playstation|game console"],[2,"tv|television"],[2,"phone"],[2,"backyard|yard"],[2,"food|home cooked food|meals|kitchen"],[2,"routine|schedule"],[2,"neighborhood"],[2,"bike"],[2,"privacy"],[2,"photos|pictures"],
+ [3,"birthday|birthdays|birthday parties"],[3,"sleepovers|sleepover|having friends over|friends over"],[3,"teacher|teachers"],[3,"sports|hobbies|soccer|sports team"],[3,"safety|feeling safe|stability|security"],[3,"bath|bathtub"],[3,"computer|laptop"],[3,"music|instrument|piano|guitar"],[3,"school supplies"],[3,"quiet|a quiet place"],[3,"playground|park"],[3,"holidays|holiday|christmas"],[3,"hugs|comfort"],[3,"family dinner|dinner|dinner table"],[3,"bedtime|bedtime story|bedtime stories"],[3,"legos|lego"],[3,"art supplies|art|crayons"],
+ [4,"grandparents|grandma|grandpa"],[4,"neighbors"],[4,"fish|goldfish|hamster"],[4,"swing set|swing|trampoline"],[4,"playing outside"],[4,"pillow"],[4,"night light|nightlight"],[4,"packed lunch|lunch from home"],[4,"school bus|bus"],[4,"clubs|team|after school activities"],[4,"treehouse"],[4,"fort|forts"],[4,"posters|decorations|room decorations"],[4,"keepsakes|memories"],
+ [5,"normal|normal life|normalcy|normality"],[5,"childhood"],[5,"feeling at home|sense of home"],[5,"bedtime routine"],[5,"predictability|certainty"],[5,"traditions|family traditions"],[5,"carefree|being carefree|being a kid"],[5,"own space|their own space"],[5,"future|a future"],[5,"innocence"],[5,"hope"],[5,"trust"]]},
+{fact:"In the City of San Diego's 2026 count, unsheltered homelessness fell 11% while sheltered homelessness rose 12%. More people were in a shelter bed instead of outside.",src:"NBC 7 San Diego, July 2026, on the City's 2026 Point-in-Time Count",
+ prompt:"Name something a good shelter should have.",
+ why:"A shelter is more than a roof. Privacy, safety, a place to store things and caring staff decide whether someone stays long enough to get back on their feet.",
+ a:[[1,"bed|beds|cot|cots"],[1,"food|meals|meal"],[1,"shower|showers"],[1,"bathroom|bathrooms|toilet|restroom|restrooms"],[1,"blanket|blankets"],[1,"water"],[1,"heat|heating|warmth"],
+ [2,"staff|caring staff|workers"],[2,"safety|safe|security|security guard"],[2,"lockers|locker|storage"],[2,"laundry|washer|washing machine|laundry machines"],[2,"pillows|pillow"],[2,"roof|a roof"],[2,"electricity|outlets|power outlets|charging stations"],[2,"clean|cleanliness"],[2,"privacy|privacy curtains"],[2,"case manager|case managers"],
+ [3,"wifi|internet"],[3,"air conditioning|ac|cooling"],[3,"kitchen"],[3,"sheets|linens"],[3,"hygiene kits|toiletries|soap|toothbrush"],[3,"clothes|clothing"],[3,"medical care|nurse|first aid"],[3,"counseling|therapy|mental health services"],[3,"job help|job training|employment help"],[3,"phone|phones"],[3,"mail|mailbox"],[3,"chairs|couch|seating|chair|common area"],[3,"tv|television"],[3,"pet area|pet friendly|pets allowed"],[3,"wheelchair accessible|accessible|ramp"],[3,"smoke detector|fire alarm|fire exits"],
+ [4,"family rooms|family space"],[4,"kids area|play area|playground|toys"],[4,"bike storage|bike rack"],[4,"library|books"],[4,"quiet room|quiet space"],[4,"open 24 hours|24 hour access"],[4,"shuttle|transportation|bus passes"],[4,"childcare|child care"],[4,"couples rooms|couples"],[4,"interpreter|translator"],[4,"legal help|lawyer"],[4,"computers|computer lab|computer"],[4,"haircuts|barber"],
+ [5,"bunk beds|bunks"],[5,"windows|window|natural light"],[5,"art supplies|art"],[5,"garden"],[5,"games|game room|recreation"],[5,"pest control|bedbug control"],[5,"vending machine"],[5,"trauma informed care|trauma-informed care"],[5,"dignity|respect|kindness"],[5,"welcoming atmosphere|welcome|welcoming|a smile"],[5,"id help|document help|id assistance"],[5,"clock|alarm clock"],[5,"vet|veterinarian"],[5,"night light|nightlight"]]},
+{fact:"Across San Diego County, the share of people who left homelessness for permanent housing rose from 23% to 29% over three years, fiscal years 2023 to 2025.",src:"Regional Task Force on Homelessness 2025 Data and Performance Report, via NBC 7 San Diego",
+ prompt:"Name something every home needs.",
+ why:"Permanent housing means more than four walls. It means a lock, running water, a place to cook and a place to feel safe, and getting all of that is the real finish line.",
+ a:[[1,"roof|a roof"],[1,"walls|wall"],[1,"door|doors|front door"],[1,"windows|window"],[1,"bed|beds"],[1,"bathroom|toilet|restroom"],
+ [2,"kitchen"],[2,"water|running water"],[2,"electricity|power|electric"],[2,"floor|floors|flooring"],[2,"stove|oven"],[2,"refrigerator|fridge"],[2,"heat|heater|heating"],[2,"lights|light|lighting|lamp"],[2,"sink"],[2,"shower|bath|bathtub"],[2,"lock|locks|door lock"],[2,"table"],[2,"chair|chairs"],[2,"couch|sofa"],
+ [3,"air conditioning|ac|cooling"],[3,"closet"],[3,"smoke detector|smoke alarm"],[3,"plumbing|pipes"],[3,"trash can|garbage can"],[3,"wifi|internet"],[3,"address|an address"],[3,"mailbox"],[3,"blankets"],[3,"pillow"],[3,"curtains|blinds"],[3,"dishes|plates|bowls"],[3,"towels"],[3,"broom|vacuum"],[3,"washer|dryer|washing machine|laundry"],[3,"tv|television"],[3,"stairs|staircase"],[3,"ceiling"],[3,"garage"],[3,"yard"],
+ [4,"foundation"],[4,"insulation"],[4,"outlets|outlet|electrical outlets"],[4,"thermostat"],[4,"water heater"],[4,"doorbell"],[4,"fire extinguisher"],[4,"first aid kit"],[4,"flashlight"],[4,"mirror"],[4,"rug|carpet"],[4,"bookshelf|shelf|shelves"],[4,"pictures|photos|picture frames"],[4,"plants|plant"],[4,"clock"],[4,"dresser"],[4,"nightstand"],[4,"doormat|welcome mat"],[4,"toilet paper"],[4,"soap"],[4,"cleaning supplies"],
+ [5,"privacy"],[5,"safety|security"],[5,"family|love|people you love"],[5,"peace|peace and quiet"],[5,"belonging"],[5,"stability"],[5,"dignity"],[5,"comfort"],[5,"memories|memory"],[5,"porch|a front porch"],[5,"key|keys"],[5,"warmth|welcome"],[5,"carbon monoxide detector|co detector"],[5,"deadbolt"],[5,"breaker|circuit breaker|fuse box"],[5,"gutter|gutters"],[5,"chimney"]]},
+{fact:"The Lucky Duck Foundation's Seniors Safe at Home program began in 2023 with a $500,000 donation from the Foundation.",src:"Times of San Diego, Lucky Duck Foundation announcement",
+ prompt:"Name something that helps an older person stay safe at home.",
+ why:"Many seniors are on fixed incomes, and one fall or one big bill can cost them their home. Small safety fixes and steady support help people stay housed.",
+ a:[[1,"grab bars|grab bar|handrails|handrail"],[1,"railing|railings"],[1,"night light|nightlight"],[1,"smoke detector|smoke alarm"],[1,"walker|cane"],[1,"phone"],[1,"lock|locks"],[1,"medicine|medication|medications"],[1,"ramp"],[1,"shower chair"],
+ [2,"non slip mat|non-slip mat|bath mat|nonslip mat"],[2,"wheelchair"],[2,"medical alert|medical alert button|alert button|panic button|life alert"],[2,"emergency numbers|emergency contacts|emergency contact|911"],[2,"first aid kit"],[2,"flashlight"],[2,"good lighting|lights|lighting"],[2,"elevator|stair lift|stairlift"],[2,"food|meals"],[2,"family|visits|family visits"],[2,"neighbor|neighbors"],[2,"caregiver|home aide|nurse|aide"],[2,"clear floors|no clutter|decluttering|clutter free"],[2,"step stool|stool"],[2,"pill organizer|pillbox"],[2,"non slip shoes|slippers|shoes"],
+ [3,"meals on wheels|meal delivery"],[3,"phone calls|check in calls|daily check in|check ins|check-in"],[3,"transportation|ride|rides"],[3,"doctor visits|doctor|medical care"],[3,"hearing aids"],[3,"glasses"],[3,"carbon monoxide detector"],[3,"fire extinguisher"],[3,"doorbell camera|door camera|camera"],[3,"lockbox|key lockbox"],[3,"raised toilet seat|toilet seat|toilet riser"],[3,"bed rail|bed rails"],[3,"reacher|grabber"],[3,"shower seat|bath seat"],[3,"home repairs|repairs|handyman"],[3,"friends"],[3,"security system|alarm"],[3,"emergency kit|emergency supplies|go bag"],
+ [4,"rent help|rent assistance|rent money"],[4,"pension|social security|income"],[4,"case manager|social worker"],[4,"volunteer visits|volunteers|visitors"],[4,"heating|heater|ac"],[4,"fall detector|fall alert|smartwatch"],[4,"stove shutoff|auto shutoff|stove shut-off"],[4,"large print|large print labels"],[4,"first floor bedroom|ground floor|bed in main floor"],[4,"pets|pet|companion animal"],[4,"exercise|physical therapy|walking"],[4,"senior center|community center"],[4,"tablet|video calls|video call"],[4,"routine|a routine"],[4,"vaccines|flu shot"],
+ [5,"legal help|will|power of attorney"],[5,"home modifications|home modification|modifications"],[5,"wider doorways|wide doorways"],[5,"lever handles|door lever handles|lever door handles"],[5,"hearing loop"],[5,"voice assistant|alexa|smart speaker"],[5,"motion lights|automatic lights|motion sensor lights"],[5,"pill reminders|medication reminders"],[5,"companionship|company|friendship|connection"],[5,"purpose|a sense of purpose"],[5,"dignity|respect"],[5,"hope"]]}
+];
+const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrbW52d3phcXN0Zm9ua3hpbW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgwNDAsImV4cCI6MjExMjUxNDA0MH0.ptmLisEJTRNorTQvEWza8p9_QoYiZiYd4_zFVeNLASQ";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---------- answer matching (same as the main game) ---------- */
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/[^a-z0-9 ]/g,"").replace(/^(a|an|the|some) /,"").replace(/\s+/g," ").trim();
+const sing=s=>s.length>3&&s.endsWith("s")?s.slice(0,-1):s;
+const key=s=>sing(norm(s)).replace(/ /g,"");
+const cap=s=>s.replace(/\b\w/,c=>c.toUpperCase());
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[n]}
+function match(R,raw){const g=key(raw);if(!g)return null;let best=null,bd=9;
+ for(const [t,al] of R.a){const name=cap(al.split("|")[0]);for(const v of al.split("|")){const k=key(v);if(k===g)return{t,name,id:key(al.split("|")[0])};
+  const d=lev(g,k),lim=k.length>=8?2:k.length>=4?1:0;if(d<=lim&&d<bd){bd=d;best={t,name,id:key(al.split("|")[0])}}}}return best}
+const TIER=[null,{n:"SPLASH",p:10,c:"#c9a46a"},{n:"RINSE",p:30,c:"#8fd14f"},{n:"SCRUB",p:60,c:"#4fd1a0"},{n:"SPARKLE",p:80,c:"#6fe0ff"},{n:"GOLDEN DUCK",p:100,c:"#ffd23f"}];
+const BAD=["fuck","shit","bitch","cunt","nigg","fag","dick","pussy","cock","slut","whore","rape","nazi","hitler","porn","sex","penis","vagina","retard","kys"];
+const clean=n=>!BAD.some(w=>n.toLowerCase().replace(/[ _0-9]/g,m=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t"}[m]||"")).includes(w));
+const nameOk=n=>/^[A-Za-z0-9 _]{2,16}$/.test(n)&&n.trim().length>=2&&clean(n);
+
+/* ---------- duck buddies ---------- */
+const DUCK=[".....YYYY.......","....YYYYYY......","....YYYEYYOO....","....YYYYYYOOO...",".....YYYYYY.....","......YYYY......","..YYYYYYYYYYY...",".YYYYYYYYYYYYYY.","YYYYYWWWWYYYYYY.","YYYYYYWWWWYYYYY.",".YYYYYYYYYYYYY..","..YYYYYYYYYYY...","....YYYYYYYY...."];
+const MUD=[[6,1],[5,3],[3,7],[7,7],[10,7],[1,8],[12,8],[4,9],[11,9],[2,10],[8,10],[6,11],[9,11],[13,8],[5,0],[8,4],[0,9],[10,10],[7,12],[3,11]];
+const BUDS=[
+ {n:"DUCKLING",d:0,Y:"#ffd84a",W:"#f0b62a",O:"#ff8a2a"},
+ {n:"MALLARD",d:5,Y:"#b9a789",W:"#76664f",O:"#f2c94c",H:"#2f8f4a"},
+ {n:"RUBBER",d:14,Y:"#ffe600",W:"#ffc400",O:"#ff5a00"},
+ {n:"WOOD DUCK",d:30,Y:"#b5713a",W:"#3a5a8a",O:"#e8323c",H:"#6a3fa0"},
+ {n:"SWAN",d:45,Y:"#f4f4f0",W:"#d6d6d0",O:"#ff7a2a"},
+ {n:"LOON",d:60,Y:"#3a3a3a",W:"#e8e8e8",O:"#222222",H:"#1c1c1c"},
+ {n:"MANDARIN",d:75,Y:"#c25a2a",W:"#2a6ab0",O:"#ff4060",H:"#ff9a3a"},
+ {n:"BLACK SWAN",d:100,Y:"#2a2a2e",W:"#4a4a52",O:"#e8323c"},
+ {n:"GOLDEN",d:150,Y:"#ffd23f",W:"#ffb000",O:"#ff7a00",gold:1}];
+function mix(a,b,k){const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(",")})`}
+function drawDuck(c,x,y,s,bud,mud,flip,t){const B=BUDS[bud]||BUDS[0];
+ for(let r=0;r<13;r++)for(let q=0;q<16;q++){const ch=DUCK[r][q];if(ch==".")continue;let col=ch=="E"?"#111":ch=="O"?B.O:ch=="W"?B.W:(B.H&&r<5?B.H:B.Y);
+  if(mud>0&&ch!="E"&&ch!="O")col=mix(col,"#7a5a2e",mud*.55);c.fillStyle=col;c.fillRect(x+(flip?15-q:q)*s,y+r*s,s,s)}
+ c.fillStyle="#fff";c.fillRect(x+(flip?7:8)*s,y+2*s,s*.5,s*.5);
+ const n=Math.round(mud*MUD.length);for(let i=0;i<n;i++){const [q,r]=MUD[i];c.fillStyle=i%3?"#5a3f1e":"#6b4a24";c.fillRect(x+(flip?15-q:q)*s,y+r*s,s,s)}
+ if(B.gold&&t!=null&&mud<.2){c.fillStyle="#fff";const k=Math.floor(t/220)%3;c.fillRect(x+[2,13,6][k]*s,y+[1,5,10][k]*s,s,s)}}
+function drawBall(c,x,y,s,t,wob){/* pixel mud ball, ~12x10 */
+ const M=["....BBBB....","..BBBBBBBB..",".BBBHHBBBBB.",".BBHHBBBBBBB","BBBBBBBBBDBB","BBBBBBBBBBBB","BBBBBBBBBDDB",".BBBBBBBDDB.",".BDBBBBBBBB.","..BBDDBBBB..","....BBBB...."];
+ const C={B:"#6b4a24",H:"#a07a44",D:"#4a3216"};const j=wob?Math.sin(t/40)*wob:0;
+ for(let r=0;r<M.length;r++)for(let q=0;q<12;q++){const ch=M[r][q];if(ch==".")continue;c.fillStyle=C[ch];c.fillRect(Math.round(x+q*s+j),y+r*s,s,s)}
+ const d=Math.floor(t/300)%4;c.fillStyle="#4a3216";c.fillRect(x+(3+d)*s+j,y+11*s,s,s*(1+(t/90%3|0)));}
+
+/* ---------- profile ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pstKey=(d=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const prevDay=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(Date.UTC(y,m-1,d-1,12)).toISOString().slice(0,10)};
+function streak(){const D=store.get("dd_days",{});let k=pstKey();if(!D[k])k=prevDay(k);let n=0;while(D[k]){n++;k=prevDay(k)}return n}
+const STREAK=streak();
+let ME=store.get("dds_me",null);
+if(!ME||!ME.id)ME={id:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),name:"",bud:0};
+if(!ME.name){const g=store.get("dd_guest",null);if(g&&g.duck)ME.name=g.duck.slice(0,16)}
+if((BUDS[ME.bud]||{}).d>STREAK)ME.bud=0;
+const saveMe=()=>store.set("dds_me",ME);
+let SND=store.get("dds_snd",true);
+
+/* ---------- sound ---------- */
+let AC=null;function tone(f,d,type="square",v=.05,f2){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={pass(){tone(520,.08);setTimeout(()=>tone(780,.1),70)},bad(){tone(160,.18,"sawtooth",.04)},splat(){tone(220,.45,"sawtooth",.08,40);tone(90,.5,"square",.06,30)},heart(){[660,880,1100].forEach((f,i)=>setTimeout(()=>tone(f,.12,"triangle",.07),i*90))},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle",.07),i*130))},turn(){tone(880,.06,"triangle",.05)}};
+
+/* ---------- background water (shared by home + room) ---------- */
+const bg=$("bg"),bx=bg.getContext("2d");
+function sizeBG(){bg.width=Math.ceil(innerWidth/4);bg.height=Math.ceil(innerHeight/4)}sizeBG();addEventListener("resize",sizeBG);
+function drawBG(t){const W=bg.width,H=bg.height;
+ const g=bx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1d6a6a");g.addColorStop(1,"#0d3a3a");bx.fillStyle=g;bx.fillRect(0,0,W,H);
+ bx.fillStyle="rgba(160,240,230,.08)";for(let y=0;y<H;y+=5)for(let x=(y*7)%23;x<W;x+=23){const o=Math.sin(t/900+y*.3+x*.05)*3;bx.fillRect(x+o,y,6,1)}
+ for(let i=0;i<9;i++){const x=(i*53+Math.sin(t/1500+i)*4)%W,y=(H+20-((t/40+i*61)%(H+40)));bx.fillStyle="rgba(200,255,250,.25)";bx.fillRect(x|0,y|0,1,1)}
+ const reed=(x,h,k)=>{for(let j=0;j<5;j++){const sx=x+j*3,hh=h*(.6+((j*37+k)%5)/10);bx.fillStyle=j%2?"#1f5a2a":"#2c7a34";bx.fillRect(sx+Math.sin(t/700+j+k)*1.5,H-hh,2,hh)}bx.fillStyle="#7a4a24";bx.fillRect(x+4,H-h*.95,2,5)};
+ reed(4,H*.35,1);reed(20,H*.22,2);reed(W-26,H*.3,3);reed(W-12,H*.4,4);reed(W*.42,H*.12,5)}
+
+/* ---------- HOME ---------- */
+let SIZE=6,PUB=true;
+function renderBuds(){$("streak").textContent=STREAK+" DAY"+(STREAK==1?"":"S");$("buds").innerHTML=BUDS.map((b,i)=>`<button class="bud${i==ME.bud?" on":""}${b.d>STREAK?" lock":""}" data-i="${i}" ${b.d>STREAK?`title="Unlocks at a ${b.d}-day streak"`:""}><canvas width="16" height="13"></canvas>${b.n}${b.d?`<small>${b.d}-DAY</small>`:""}</button>`).join("");
+ document.querySelectorAll(".bud").forEach(el=>{const c=el.querySelector("canvas").getContext("2d");drawDuck(c,0,0,1,+el.dataset.i,0,false,0);el.onclick=()=>{const i=+el.dataset.i;if(BUDS[i].d>STREAK){toast(`${BUDS[i].n} UNLOCKS AT A ${BUDS[i].d}-DAY STREAK`);return}ME.bud=i;saveMe();renderBuds()}})}
+$("nm").value=ME.name;$("nm").oninput=()=>{ME.name=$("nm").value.slice(0,16);saveMe()};
+const SZH={2:"1 VS 1",3:"3 PLAYERS",6:"4 TO 6 PLAYERS",10:"8 TO 10 PLAYERS"};
+document.querySelectorAll(".sz").forEach(b=>b.onclick=()=>{SIZE=+b.dataset.s;document.querySelectorAll(".sz").forEach(x=>x.classList.toggle("on",x==b));$("szHint").textContent=SZH[SIZE]});
+$("vis").onclick=()=>{PUB=!PUB;$("vis").innerHTML=PUB?"PUBLIC · LISTED<small>ANYONE CAN JOIN FROM THE LIST</small>":"PRIVATE · CODE ONLY<small>FRIENDS JOIN WITH THE CODE</small>"};
+function needName(){const n=$("nm").value.trim();if(!nameOk(n)){$("hErr").textContent=n.length<2?"Pick a name first (2–16 letters or numbers).":"Try a different name.";$("nm").focus();$("nm").scrollIntoView({block:"center"});return null}ME.name=n;saveMe();$("hErr").textContent="";return n}
+function toast(t,ms=2200){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms)}
+const openHow=()=>$("how").classList.add("on"),closeHow=()=>$("how").classList.remove("on");
+$("hHow").onclick=openHow;$("rHow").onclick=openHow;$("howOk").onclick=closeHow;$("howX").onclick=closeHow;$("how").onclick=e=>{if(e.target.id=="how")closeHow()};
+
+/* ---------- realtime ---------- */
+let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{realtime:{params:{eventsPerSecond:20}}})}catch(e){}
+let lobbyCh=null,ROOMS={};
+function lobbyJoin(){if(!sb||lobbyCh)return;lobbyCh=sb.channel("ddsquad-lobby",{config:{presence:{key:ME.id+"-"+Math.random().toString(36).slice(2,6)}}});
+ lobbyCh.on("presence",{event:"sync"},()=>{const S=lobbyCh.presenceState();ROOMS={};for(const k in S)for(const p of S[k])if(p.code)ROOMS[p.code]=p;renderRooms()});
+ lobbyCh.subscribe(s=>{if(s==="SUBSCRIBED"){lobbyReady=true;if(lobbyAd)lobbyCh.track(lobbyAd);renderRooms()}})}
+let lobbyReady=false,lobbyAd=null;
+function advertise(ad){lobbyAd=ad;if(lobbyCh&&lobbyReady){ad?lobbyCh.track(ad):lobbyCh.untrack()}}
+function renderRooms(){const L=Object.values(ROOMS).filter(r=>!(R.code&&r.code==R.code)).sort((a,b)=>(a.st=="lobby"?0:1)-(b.st=="lobby"?0:1)||b.n-a.n);
+ $("rc").textContent=L.length?`SHOWING ${L.length}`:"";
+ $("rooms").innerHTML=L.length?L.map(r=>`<li><span class="c">${esc(r.code)}</span><span class="h">${esc(r.host)}</span><span class="s">${r.n}/${r.max} · ${r.st=="lobby"?"IN THE LOBBY":"PLAYING"}</span><button data-c="${esc(r.code)}" ${r.n>=r.max?"disabled":""}>${r.n>=r.max?"FULL":"JOIN ▸"}</button></li>`).join(""):`<li class="none">${sb?(lobbyReady?"No public ponds right now. Host one!":"Looking for ponds…"):"Multiplayer is offline right now."}</li>`;
+ document.querySelectorAll(".rooms button[data-c]").forEach(b=>b.onclick=()=>{if(needName())enterRoom(b.dataset.c,false)})}
+
+/* ---------- ROOM STATE ----------
+ Host-authoritative. The host keeps the true state (S) and broadcasts it; everyone else renders it.
+ S = {v,code,host,pub,qp,cfg,phase:"lobby"|"play"|"over",players:[{id,name,bud,hp,pts,out,gotHp}],turn,ci,cn,used:[],last,ev,win,startAt}
+*/
+const CFG0={lives:2,minTurn:8,seats:6,heartCap:5,pph:300};
+const LIM={lives:[1,5,1],minTurn:[4,15,1],seats:[2,10,1],heartCap:[1,9,1],pph:[100,1000,50]};
+let R={},S=null,ch=null,isHost=false,fuseT=null,fuseEnd=0,deck=[],typing={},says={},pops=[],ballFrom=null,ballAt=0,lastV=-1,autoT=null,heartbeat=null,presence={};
+const genCode=()=>Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.random()*24|0]).join("");
+function hostRoom(pub,qp,seats){const code=genCode();S={v:1,code,host:ME.id,pub,qp:!!qp,cfg:{...CFG0,seats:seats||CFG0.seats},phase:"lobby",players:[me0()],turn:null,ci:-1,cn:0,used:[],last:null,ev:null,win:null,startAt:0};enterRoom(code,true)}
+const me0=()=>({id:ME.id,name:ME.name,bud:ME.bud,hp:0,pts:0,out:false});
+function enterRoom(code,asHost){if(!sb){$("hErr").textContent="Multiplayer is offline right now. Try again in a bit.";return}
+ code=code.toUpperCase();R={code};isHost=asHost;if(!asHost)S=null;
+ $("home").classList.add("hide");$("room").classList.remove("hide");$("wait").style.display=asHost?"none":"flex";
+ history.replaceState(null,"","#"+code);renderRooms();
+ ch=sb.channel("ddsquad:"+code,{config:{broadcast:{self:false},presence:{key:ME.id}}});
+ ch.on("broadcast",{event:"st"},m=>gotState(m.payload))
+   .on("broadcast",{event:"hello"},m=>{if(isHost)pushState()})
+   .on("broadcast",{event:"ans"},m=>{if(isHost)hostAnswer(m.payload)})
+   .on("broadcast",{event:"cfg"},m=>{if(isHost)hostCfg(m.payload)})
+   .on("broadcast",{event:"again"},m=>{if(isHost)hostAgain(m.payload)})
+   .on("broadcast",{event:"ty"},m=>{typing[m.payload.id]={t:m.payload.t,at:Date.now()};})
+   .on("broadcast",{event:"rej"},m=>{if(m.payload.id===ME.id)rejected(m.payload.why);else{says[m.payload.id]={t:m.payload.t,bad:1,at:Date.now()}}})
+   .on("presence",{event:"sync"},onPresence)
+   .subscribe(async s=>{if(s==="SUBSCRIBED"){await ch.track({id:ME.id,name:ME.name,bud:ME.bud,t:Date.now()});if(isHost){pushState()}else{ch.send({type:"broadcast",event:"hello",payload:{id:ME.id}});setTimeout(()=>{if(!S){$("wait").textContent="NO POND WITH THAT CODE";setTimeout(()=>leave(),1800)}},6000)}}
+    else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"){toast("CONNECTION TROUBLE · RETRYING")}});
+ clearInterval(heartbeat);heartbeat=setInterval(()=>{if(isHost)pushState(true)},4000);
+ resizeCv();}
+function leave(){try{if(isHost&&S&&ch){const others=S.players.filter(p=>p.id!==ME.id&&presence[p.id]);if(others.length){/* hand the pond to the next duck */const nx=others[0].id;if(S.turn===ME.id)S.turn=nextAlive(ME.id)||nx;S.players=S.players.filter(p=>p.id!==ME.id);S.host=nx;S.v++;ch.send({type:"broadcast",event:"st",payload:S})}}}catch(e){}
+ clearTimeout(fuseT);clearTimeout(autoT);clearInterval(heartbeat);if(ch){ch.untrack();sb.removeChannel(ch)}ch=null;S=null;R={};isHost=false;advertise(null);typing={};says={};
+ history.replaceState(null,"",location.pathname);$("room").classList.add("hide");$("home").classList.remove("hide");$("wait").style.display="none";$("wait").textContent="SWIMMING IN…";renderRooms()}
+$("leave").onclick=leave;
+
+function onPresence(){const P=ch.presenceState();presence={};for(const k in P)for(const p of P[k])presence[p.id]=p;
+ if(!S)return;
+ // host left? the earliest-joined duck still here takes over
+ if(!presence[S.host]){const cand=Object.values(presence).filter(p=>S.players.some(q=>q.id===p.id&&!q.left)).sort((a,b)=>a.t-b.t)[0]||Object.values(presence).sort((a,b)=>a.t-b.t)[0];
+  if(cand&&cand.id===ME.id){isHost=true;S.host=ME.id;toast("YOU'RE THE POND HOST NOW");if(S.phase==="play"){if(!presenceHas(S.turn))S.turn=nextAlive(S.turn);lightFuse(rnd(10,30))}pushState()}}
+ if(isHost)hostSync()}
+const presenceHas=id=>!!presence[id];
+function hostSync(){let ch2=false;
+ for(const id in presence){const p=presence[id];if(!S.players.some(q=>q.id===id)&&!(S.watch||[]).some(q=>q.id===id)){
+   if(S.phase==="lobby"&&S.players.length<S.cfg.seats){S.players.push({id,name:p.name,bud:p.bud,hp:0,pts:0,out:false})}else{(S.watch=S.watch||[]).push({id,name:p.name,bud:p.bud})}ch2=true}}
+ for(const q of [...S.players]){if(!presence[q.id]&&q.id!==ME.id){if(S.phase==="lobby"){S.players=S.players.filter(x=>x.id!==q.id)}else if(!q.out){q.out=true;q.left=true;if(S.turn===q.id){S.turn=nextAlive(q.id);}if(checkOver())return}ch2=true}}
+ if(S.watch)S.watch=S.watch.filter(w=>presence[w.id]);
+ if(ch2)pushState();qpAuto()}
+function qpAuto(){if(!isHost||!S.qp||S.phase!=="lobby")return;const n=S.players.length,need=Math.min(S.cfg.seats,S.cfg.seats<=3?S.cfg.seats:2);
+ if(n>=need&&!S.startAt){S.startAt=Date.now()+(n>=S.cfg.seats?3000:12000);pushState();clearTimeout(autoT);autoT=setTimeout(()=>{if(S&&S.phase==="lobby"&&S.players.length>=2)startGame()},S.startAt-Date.now())}
+ else if(n<need&&S.startAt){S.startAt=0;clearTimeout(autoT);pushState()}
+ else if(n>=S.cfg.seats&&S.startAt-Date.now()>3500){S.startAt=Date.now()+3000;clearTimeout(autoT);autoT=setTimeout(()=>{if(S&&S.phase==="lobby")startGame()},3000);pushState()}}
+let evK=null;function fireEv(prev){if(S.ev&&S.ev.k!==evK){evK=S.ev.k;onEvent(S.ev,prev)}}
+function pushState(quiet){if(!ch||!S)return;if(!quiet)S.v++;ch.send({type:"broadcast",event:"st",payload:S});fireEv(null);render();
+ advertise(S.pub?{code:S.code,host:(S.players.find(p=>p.id===S.host)||{name:ME.name}).name,n:S.players.length,max:S.cfg.seats,st:S.phase==="lobby"?"lobby":"play",qp:S.qp}:null)}
+function gotState(st){if(isHost&&st.host!==ME.id){/* someone else claims host: the earlier one wins */if(st.v>=S.v){isHost=false;clearTimeout(fuseT)}else return}
+ if(S&&st.v<S.v&&st.code===S.code)return;const prev=S;S=st;$("wait").style.display="none";
+ if(S.host===ME.id&&!isHost){isHost=true;if(S.phase==="play")lightFuse(rnd(10,30))}
+ fireEv(prev);render()}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- host game logic ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextCat(){if(!deck.length)deck=shuffle(ROUNDS.map((_,i)=>i));const ci=deck.pop();S.ci=ci;S.cn++;S.used=[];const r=ROUNDS[ci];S.cat={p:r.prompt,f:r.fact,s:r.src}}
+function alive(){return S.players.filter(p=>!p.out)}
+function nextAlive(id){const L=S.players;let i=L.findIndex(p=>p.id===id);for(let k=1;k<=L.length;k++){const p=L[(i+k+L.length)%L.length];if(!p.out)return p.id}return null}
+function startGame(){if(!isHost||S.players.length<2)return;clearTimeout(autoT);deck=shuffle(ROUNDS.map((_,i)=>i));
+ for(const w of S.watch||[])if(S.players.length<S.cfg.seats&&presence[w.id])S.players.push({id:w.id,name:w.name,bud:w.bud});S.watch=(S.watch||[]).filter(w=>!S.players.some(p=>p.id===w.id));
+ S.players.forEach(p=>{p.hp=S.cfg.lives;p.pts=0;p.out=false;p.left=false;p.n=0;p.best=0});S.phase="play";S.cn=0;S.win=null;S.startAt=0;S.last=null;
+ shuffle(S.players);nextCat();S.turn=S.players[0].id;S.ev={k:Math.random(),t:"start"};lightFuse(rnd(10,30));pushState()}
+function lightFuse(sec){clearTimeout(fuseT);fuseEnd=Date.now()+sec*1000;fuseT=setTimeout(pop,sec*1000)}
+function hostAnswer({id,t}){if(!S||S.phase!=="play"||S.turn!==id)return;const r=ROUNDS[S.ci]||ROUNDS.find(x=>x.prompt===S.cat.p);const p=S.players.find(x=>x.id===id);if(!p||!r)return;
+ const raw=String(t||"").slice(0,40);if(!clean(raw)){rej(id,"Keep it friendly.",raw);return}
+ const hit=match(r,raw);if(!hit){rej(id,"Not on our list. Try another!",raw);return}
+ if(S.used.some(u=>u.id===hit.id)){rej(id,`${hit.name} was already said!`,raw);return}
+ const T=TIER[hit.t];S.used.push({id:hit.id,a:hit.name,t:hit.t,by:id});p.pts+=T.p;p.n=(p.n||0)+1;p.best=Math.max(p.best||0,hit.t);
+ let gained=0;const earned=Math.floor(p.pts/S.cfg.pph);p.gotHp=p.gotHp||0;while(p.gotHp<earned){p.gotHp++;if(p.hp<S.cfg.heartCap){p.hp++;gained++}}
+ S.last={id,a:hit.name,t:hit.t,gained};const nx=nextAlive(id);S.turn=nx;
+ const left=(fuseEnd-Date.now())/1000;if(left<S.cfg.minTurn)lightFuse(S.cfg.minTurn);
+ S.ev={k:Math.random(),t:"pass",from:id,to:nx,a:hit.name,tier:hit.t,gained};pushState()}
+function rej(id,why,t){ch.send({type:"broadcast",event:"rej",payload:{id,why,t}});if(id===ME.id)rejected(why);else says[id]={t,bad:1,at:Date.now()}}
+function pop(){if(!isHost||!S||S.phase!=="play")return;const p=S.players.find(x=>x.id===S.turn);if(!p){S.turn=nextAlive(S.turn);lightFuse(rnd(10,30));pushState();return}
+ p.hp--;if(p.hp<=0){p.hp=0;p.out=true}S.ev={k:Math.random(),t:"pop",id:p.id,out:p.out};
+ if(checkOver(true))return;nextCat();S.turn=p.out?nextAlive(p.id):p.id;S.last=null;lightFuse(rnd(10,30));pushState()}
+function checkOver(keepEv){const A=alive();if(A.length>1)return false;clearTimeout(fuseT);S.phase="over";S.win=A[0]?A[0].id:null;S.turn=null;if(!keepEv)S.ev={k:Math.random(),t:"over"};else S.ev.over=1;pushState();return true}
+function hostCfg({k,d,pub}){if(!S||S.phase!=="lobby")return;if(pub!=null){S.pub=!S.pub}else if(LIM[k]){const [a,b,st]=LIM[k];let v=S.cfg[k]+d*st;v=Math.max(a,Math.min(b,v));if(k==="seats")v=Math.max(v,S.players.length);S.cfg[k]=v}pushState();qpAuto()}
+function hostAgain(){if(!S||S.phase!=="over")return;S.phase="lobby";S.ev=null;S.turn=null;S.win=null;S.cat=null;S.used=[];
+ for(const w of S.watch||[])if(S.players.length<S.cfg.seats&&presence[w.id])S.players.push({id:w.id,name:w.name,bud:w.bud,hp:0,pts:0,out:false});
+ S.players=S.players.filter(p=>presence[p.id]||p.id===ME.id);S.watch=(S.watch||[]).filter(w=>!S.players.some(p=>p.id===w.id));S.players.forEach(p=>{p.out=false;p.left=false;p.gotHp=0});pushState();qpAuto()}
+function ask(ev,pl){if(isHost){({cfg:hostCfg,again:hostAgain,ans:hostAnswer})[ev](pl)}else ch.send({type:"broadcast",event:ev,payload:pl})}
+
+/* ---------- client UI ---------- */
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(!S||S.host!==ME.id){toast("ONLY THE HOST CAN CHANGE THE RULES");return}ask("cfg",{k:b.dataset.k,d:+b.dataset.d})});
+$("vV").onclick=()=>{if(S&&S.host===ME.id)ask("cfg",{pub:1})};
+$("cL").onclick=()=>{if(S&&S.host===ME.id&&S.phase==="lobby"&&!S.qp){ask("cfg",{pub:1});return}copyInvite()};
+$("inv").onclick=copyInvite;
+function copyInvite(){const u=location.origin+location.pathname+"#"+R.code;const done=()=>toast("INVITE LINK COPIED · CODE "+R.code);if(navigator.share&&/Mobi/.test(navigator.userAgent)){navigator.share({title:"Duck Squad",text:"Join my Duck Squad pond: "+R.code,url:u}).catch(()=>{})}else if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>toast("CODE: "+R.code));else toast("CODE: "+R.code)}
+$("kR").onclick=()=>{const r=$("rules");if(r.style.display==="block"){r.style.display="none";return}const b=$("kR").getBoundingClientRect();r.style.display="block";r.style.left=Math.max(12,Math.min(innerWidth-r.offsetWidth-12,b.right-r.offsetWidth))+"px";r.style.top=(b.top-r.offsetHeight-8)+"px"};
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#rules,#kR"))$("rules").style.display="none"});
+$("wake").onclick=()=>{if(S&&S.host===ME.id)startGame()};
+$("again").onclick=()=>{if(S.host===ME.id)hostAgain();else{ask("again",{id:ME.id});toast("WAITING FOR THE HOST")}};
+$("snd").onclick=()=>{SND=!SND;store.set("dds_snd",SND);$("snd").textContent=SND?"♪":"×";$("snd").setAttribute("aria-label",SND?"Turn sound off":"Turn sound on")};$("snd").textContent=SND?"♪":"×";
+let tyT=0;$("ans").oninput=()=>{const v=$("ans").value.slice(0,40);typing[ME.id]={t:v,at:Date.now()};const n=Date.now();if(n-tyT>120){tyT=n;ch&&ch.send({type:"broadcast",event:"ty",payload:{id:ME.id,t:v}})}else{clearTimeout($("ans").tt);$("ans").tt=setTimeout(()=>ch&&ch.send({type:"broadcast",event:"ty",payload:{id:ME.id,t:$("ans").value.slice(0,40)}}),130)}};
+$("bar").onsubmit=e=>{e.preventDefault();if(!S||S.turn!==ME.id)return;const v=$("ans").value.trim();if(!v)return;ask("ans",{id:ME.id,t:v})};
+function rejected(why){$("bar").classList.remove("shake");void $("bar").offsetWidth;$("bar").classList.add("shake");sfx.bad();toast(why.toUpperCase(),1600);says[ME.id]={t:$("ans").value,bad:1,at:Date.now()};$("ans").select()}
+function onEvent(ev,prev){const nm=id=>(S.players.find(p=>p.id===id)||{}).name||"?";
+ if(ev.t==="pass"){says[ev.from]={t:ev.a,tier:ev.tier,at:Date.now()};delete typing[ev.from];ballFrom={id:ev.from,at:performance.now()};sfx.pass();if(ev.gained){toast(`${nm(ev.from).toUpperCase()} EARNED AN EXTRA HEART`);sfx.heart()}if(ev.to===ME.id)sfx.turn();if(ev.from===ME.id)$("ans").value=""}
+ if(ev.t==="pop"){pops.push({id:ev.id,at:performance.now()});sfx.splat();delete typing[ev.id];if(ev.id===ME.id){$("ans").value=""}typing={};says={};
+  toast(ev.out?`${nm(ev.id).toUpperCase()} SANK!`:`SPLAT! ${nm(ev.id).toUpperCase()} LOSES A HEART`,1800);if(ev.over)setTimeout(()=>{if(S&&S.phase==="over")sfx.win()},900)}
+ if(ev.t==="start"){typing={};says={};sfx.turn()}
+ if(ev.t==="over")sfx.win()}
+function render(){if(!S)return;const L=S.phase==="lobby",P=S.phase==="play",O=S.phase==="over",host=S.host===ME.id;const meP=S.players.find(p=>p.id===ME.id);
+ $("cLk").textContent=(S.pub?"PUBLIC":"PRIVATE")+(host&&L&&!S.qp?" ↔":"");$("cLc").textContent=S.code;
+ const al=S.players.filter(p=>!p.out).length;$("cRk").textContent=L?"READY":"FLOATING";$("cRv").textContent=L?`${S.players.length}/${S.cfg.seats}`:`${al}/${S.players.length}`;
+ $("rtitle").style.opacity=L?1:0;$("cat").style.display=P?"block":"none";
+ if(P&&S.cat){const nw=S.used.length===0&&S.cn>1;$("catK").textContent=(nw?"NEW ":"")+"CATEGORY "+S.cn;$("catK").className=nw?"new":"";$("catP").textContent=S.cat.p;$("catF").innerHTML=`<b>REAL FACT</b>${esc(S.cat.f)}`}
+ $("ctl").style.display=L?"block":"none";$("tags").style.display=O?"none":"block";$("bar").style.display=P?"flex":"none";$("over").style.display=O?"block":"none";
+ $("vL").textContent=S.cfg.lives;$("vM").textContent=S.cfg.minTurn+"s";$("vS").textContent=S.cfg.seats;$("vC").textContent=S.cfg.heartCap;$("vP").textContent=S.cfg.pph;$("vV").textContent=S.pub?"PUBLIC":"PRIVATE";
+ ["kL","kM","kS"].forEach(k=>$(k).classList.toggle("ro",!host));
+ const n=S.players.length,open=S.cfg.seats-n;$("seatsTxt").textContent=`${n} READY · ${open} OPEN`+((S.watch||[]).length?` · ${S.watch.length} WATCHING`:"");
+ const w=$("wake");if(S.qp){w.disabled=true;w.textContent=S.startAt?"STARTING SOON…":"WAITING FOR DUCKS…"}else if(host){w.disabled=n<2;w.textContent=n<2?"WAITING FOR DUCKS…":"▼ DROP THE MUD BALL ▼"}else{w.disabled=true;w.textContent="WAITING FOR THE HOST…"}
+ const mine=P&&S.turn===ME.id&&meP&&!meP.out;$("bar").classList.toggle("mine",mine);$("ans").disabled=!mine;$("sendB").disabled=!mine;
+ $("ans").placeholder=!meP?"you're in next game · watching…":meP.out?"you sank · watching…":mine?"type an answer…":"wait for the mud ball…";
+ if(mine&&document.activeElement!==$("ans"))setTimeout(()=>$("ans").focus(),30);
+ const tn=S.players.find(p=>p.id===S.turn);$("turn").style.display=P?"block":"none";$("turn").innerHTML=mine?"▸ <b>YOUR MUD BALL</b> · TYPE AN ANSWER":tn?`▸ ${S.used.length===0&&S.cn>1?"new category · ":""}<b>${esc(tn.name)}</b> is up`:"";
+ if(meP){const ph=(meP.pts%S.cfg.pph)/S.cfg.pph;$("hArc").style.strokeDashoffset=138.2*(1-(meP.hp>=S.cfg.heartCap?1:ph));$("hNum").textContent="♥"+meP.hp}
+ if(O){const wn=S.players.find(p=>p.id===S.win);$("oW").textContent=wn?wn.name.toUpperCase():"NOBODY";const st=S.players.slice().sort((a,b)=>b.pts-a.pts);
+  $("oS").innerHTML=st.slice(0,3).map(p=>`${esc(p.name)} · ${p.pts} pts`).join("<br>");$("again").textContent=host?"PLAY AGAIN":"READY FOR ANOTHER";}
+ if(S.v!==lastV){lastV=S.v;layout()}}
+
+/* ---------- room canvas ---------- */
+const cv=$("cv"),cx=cv.getContext("2d");let PX=3,CW=0,CH=0,seatsPos=[],ringY=0;
+function resizeCv(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;PX=Math.max(2,Math.round(Math.min(innerWidth,innerHeight*1.2)/190))*d;CW=cv.width;CH=cv.height;layout()}
+function layout(){if(!S)return;const d=Math.min(2,devicePixelRatio||1),n=S.phase==="lobby"?S.cfg.seats:S.players.length;
+ let cyp=CH*.48,rx=Math.min(CW*.36,CH*.55),ry=Math.min(CH*.2,rx*.55);const cxp=CW/2;
+ if(S.phase!=="lobby"){const cb=$("cat").getBoundingClientRect(),top=(S.phase==="play"?cb.bottom:CH*.12/d)*d+PX*30,bot=(innerHeight-120)*d-PX*4;cyp=(top+bot)/2;ry=Math.max(PX*6,Math.min(ry,(bot-top)/2));rx=Math.min(CW*.4,Math.max(rx,ry*1.6))}
+ ringY=cyp;
+ seatsPos=Array.from({length:n},(_,i)=>{const a=Math.PI/2+i*2*Math.PI/n;return{x:cxp+Math.cos(a)*rx,y:cyp+Math.sin(a)*ry}});
+ const tg=$("tags");tg.innerHTML="";S.players.forEach((p,i)=>{const q=seatsPos[i];if(!q)return;const e=document.createElement("div");e.className="tag"+(p.id===ME.id?" me":"")+(p.out?" out":"")+(p.id===S.host?" host":"");e.dataset.id=p.id;
+  e.style.left=q.x/d+"px";e.style.top=(q.y/d+PX*3/d)+"px";e.innerHTML=`<div class="nm">${esc(p.name)}</div><div class="hp"></div>`;tg.appendChild(e);
+  const s=document.createElement("div");s.className="say";s.dataset.id=p.id;s.style.left=q.x/d+"px";s.style.top=(q.y/d-PX*16/d)+"px";tg.appendChild(s)})}
+addEventListener("resize",()=>{resizeCv()});
+function pad(x,y,s,lit){cx.fillStyle="rgba(0,0,0,.22)";cx.beginPath();cx.ellipse(x,y+s*2,s*13,s*4,0,0,7);cx.fill();
+ cx.fillStyle=lit?"#4fbf4a":"#2f8a3a";cx.beginPath();cx.ellipse(x,y,s*12,s*4,0,0,7);cx.fill();cx.fillStyle=lit?"#6fdc5a":"#3fa64a";cx.beginPath();cx.ellipse(x,y-s*.6,s*11,s*3.2,0,0,7);cx.fill();
+ cx.fillStyle="#1d6a6a";cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+s*11,y-s*1.2);cx.lineTo(x+s*11,y+s*1.6);cx.fill();cx.fillStyle=lit?"#3fa64a":"#24703a";cx.fillRect(x-s*6,y-s*.6,s*5,s*.6)}
+function frame(t){requestAnimationFrame(frame);
+ if(!$("home").classList.contains("hide")||!$("room").classList.contains("hide"))drawBG(t);
+ if($("home").classList.contains("hide")===false){const h=$("hball").getContext("2d");h.clearRect(0,0,36,28);drawBall(h,6+Math.sin(t/400)*2,4+Math.abs(Math.sin(t/300))*-3+3,2,t,0)}
+ if(!S||$("room").classList.contains("hide"))return;const d=Math.min(2,devicePixelRatio||1);
+ cx.clearRect(0,0,CW,CH);cx.imageSmoothingEnabled=false;const s=PX;const now=performance.now();
+ if(S.phase==="over"){const wn=S.players.find(p=>p.id===S.win),ab=$("again").getBoundingClientRect(),gy=(ab.top-30)*d,gx=CW/2;pad(gx,gy,s*1.6,true);if(wn)drawDuck(cx,gx-s*16,gy-s*25+Math.sin(t/400)*s,s*2,wn.bud,0,false,t);
+  for(let j=0;j<6;j++){const a=t/600+j;cx.fillStyle=j%2?"#ffd23f":"#6fe0ff";cx.fillRect(gx+Math.cos(a)*s*26,gy-s*16+Math.sin(a*1.3)*s*10,s,s)}return}
+ const n=seatsPos.length;for(let i=0;i<n;i++){const q=seatsPos[i],p=S.players[i];pad(q.x,q.y,s,p&&S.turn===p.id)}
+ // ducks
+ S.players.forEach((p,i)=>{const q=seatsPos[i];if(!q)return;const lostFrac=S.phase==="lobby"?0:Math.max(0,1-p.hp/Math.max(1,S.cfg.lives));let yb=Math.sin(t/500+i)*s*.6;
+  const pp=pops.filter(x=>x.id===p.id&&now-x.at<900).pop();if(pp)yb+=Math.sin((now-pp.at)/40)*s;
+  if(p.out){const pk=pops.find(x=>x.id===p.id),k=pk?Math.min(1,(now-pk.at)/1200):1;cx.save();cx.beginPath();cx.rect(q.x-s*10,q.y-s*24,s*20,s*22.5);cx.clip();cx.globalAlpha=.6;drawDuck(cx,q.x-s*8,q.y-s*12+k*s*7+Math.sin(t/700+i)*s*.4,s,p.bud,1,q.x>CW/2,t);cx.restore();
+   cx.fillStyle="rgba(200,255,250,.35)";const rp=(t/90+i*7)%14;cx.fillRect(q.x-s*(6+rp*.3),q.y-s*2,s*2,s*.6);cx.fillRect(q.x+s*(4+rp*.3),q.y-s*2,s*2,s*.6);return}
+  drawDuck(cx,q.x-s*8,q.y-s*12+yb,s,p.bud,S.phase==="over"&&p.id===S.win?0:lostFrac*.8,q.x>CW/2,t)});
+ // empty seats: sleepy z
+ // mud ball
+ if(S.phase==="play"||S.phase==="lobby"){let bxp=CW/2,byp=CH*(S.phase==="lobby"?.48:.56)-s*10,wob=0;
+  if(S.phase==="play"){const ti=S.players.findIndex(p=>p.id===S.turn),q=seatsPos[ti];if(q){let tx=q.x-s*6,ty=q.y-s*24;
+    if(ballFrom&&now-ballFrom.at<350){const fi=S.players.findIndex(p=>p.id===ballFrom.id),f=seatsPos[fi];if(f){const k=(now-ballFrom.at)/350;tx=f.x-s*6+(tx-(f.x-s*6))*k;ty=f.y-s*24+(ty-(f.y-s*24))*k-Math.sin(k*Math.PI)*s*16}}
+    bxp=tx;byp=ty+Math.sin(t/180)*s*.8;wob=s*.35}}
+  else{bxp=CW/2-s*6;byp=ringY-s*6+Math.sin(t/600)*s;cx.fillStyle="rgba(255,255,255,.6)";cx.font=`${s*4}px Silkscreen`;const z=Math.floor(t/600)%4;cx.fillText("z".repeat(z),bxp+s*12,byp-s*2)}
+  const lp=pops.length&&now-pops[pops.length-1].at<500;if(!lp)drawBall(cx,bxp,byp,s,t,wob)}
+ // splats
+ for(const pp of pops){const k=(now-pp.at)/900;if(k>1)continue;const i=S.players.findIndex(p=>p.id===pp.id),q=seatsPos[i];if(!q)continue;
+  for(let j=0;j<22;j++){const a=j*2.4,r=s*(4+k*24)*(.6+((j*7)%5)/8);cx.fillStyle=j%3?"#6b4a24":"#4a3216";cx.globalAlpha=1-k;cx.fillRect(q.x+Math.cos(a)*r,q.y-s*10+Math.sin(a)*r*.7+k*k*s*14,s*1.5,s*1.5)}cx.globalAlpha=1}
+ pops=pops.filter(x=>now-x.at<1500);
+ // tags: hearts + speech
+ document.querySelectorAll(".tag").forEach(e=>{const p=S.players.find(x=>x.id===e.dataset.id);if(!p)return;const hp=e.querySelector(".hp");const h=S.phase==="lobby"?"":"♥".repeat(Math.min(p.hp,9))+(p.out?"<i>✕</i>":"");if(hp.innerHTML!==h)hp.innerHTML=h});
+ document.querySelectorAll(".say").forEach(e=>{const id=e.dataset.id,sy=says[id],ty=typing[id],nw=Date.now();let h="",c="say";
+  if(S.phase==="play"&&S.turn===id&&ty&&ty.t&&nw-ty.at<8000){h=esc(ty.t);c+=" typing"}
+  else if(sy&&nw-sy.at<(sy.bad?1600:4500)){if(sy.bad){h=`<s>${esc(sy.t||"")}</s>`;c+=" bad"}else{const T=TIER[sy.tier];h=`${esc(sy.t)}<small style="color:${T.c}">${T.n}</small>`}}
+  if(e.innerHTML!==h)e.innerHTML=h;e.className=c})}
+
+/* ---------- boot ---------- */
+renderBuds();lobbyJoin();requestAnimationFrame(frame);
+$("host").onclick=()=>{if(needName())hostRoom(PUB,false,6)};
+$("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$("hErr").textContent="Codes are 4 letters.";return}if(needName())enterRoom(c,false)};
+$("code").onkeydown=e=>{if(e.key==="Enter")$("join").click()};
+$("qp").onclick=()=>{if(!needName())return;const want=SIZE;const open=Object.values(ROOMS).filter(r=>r.qp&&r.max===want&&r.st==="lobby"&&r.n<r.max).sort((a,b)=>b.n-a.n)[0];
+ if(open)enterRoom(open.code,false);else hostRoom(true,true,want)};
+(async()=>{/* pull the newest prompt list from the main game so daily prompts show up here too */try{const tx=await fetch("../index.html",{cache:"no-store"}).then(r=>r.text());const i=tx.indexOf("const ROUNDS=["),j=tx.indexOf("const ROUNDS_ALL");if(i>0&&j>i){const arr=new Function(tx.slice(i,j).replace("const ROUNDS=","return ")).call(null);if(Array.isArray(arr)&&arr.length>=ROUNDS.length&&arr.every(r=>r.prompt&&r.a))ROUNDS.splice(0,ROUNDS.length,...arr)}}catch(e){}})();
+const h0=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h0)){$("code").value=h0;if(nameOk(ME.name))setTimeout(()=>enterRoom(h0,false),300);else{$("hErr").textContent="Pick a name, then hit JOIN to swim into pond "+h0+".";}}
+</script>
+</body>
+</html>

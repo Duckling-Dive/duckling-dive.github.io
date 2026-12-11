@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14341c">
+<title>Admin Systems · Duckling Dive</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f2414;--panel:#14341c;--panel2:#10260f;--edge:#6fbf3a;--yel:#ffd23f;--text:#f3f8dc;--dim:#a8c48a;--red:#ff8a6b;--px:"Silkscreen",monospace;--mono:"VT323",monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:20px}
+body{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px));min-height:100vh;background:linear-gradient(180deg,#0f2414,#183a1d 60%,#0f2414)}
+.wrap{max-width:1000px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-family:var(--px);font-size:26px;letter-spacing:.14em;color:var(--yel);margin:0;text-shadow:3px 3px 0 #1f5a22}
+h1 small{display:block;font-size:11px;letter-spacing:.25em;color:var(--dim);text-shadow:none;margin-top:6px}
+h2{font-family:var(--px);font-size:13px;letter-spacing:.18em;color:var(--yel);margin:0 0 10px;font-weight:400}
+.card{background:var(--panel);border:3px solid var(--edge);padding:14px 16px;margin-bottom:14px}
+button{font-family:var(--px);font-size:11px;letter-spacing:.12em;background:var(--panel2);border:2px solid var(--edge);color:var(--text);padding:9px 12px;border-radius:0;cursor:pointer}
+button.pri{background:var(--yel);border-color:var(--yel);color:#14341c}button.bad{color:var(--red);border-color:#a5533f}button:disabled{opacity:.5}
+input{font-family:var(--mono);font-size:22px;background:var(--panel2);border:2px solid var(--edge);color:#fff;padding:7px 10px;border-radius:0;outline:none;width:100%}input:focus{border-color:var(--yel)}
+label span{display:block;font-family:var(--px);font-size:10px;letter-spacing:.2em;color:var(--dim);margin:8px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--panel);border:3px solid var(--edge);padding:10px 12px}.tile b{display:block;font-size:34px;color:var(--yel);line-height:1}.tile small{font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.bar input{flex:1;min-width:160px}
+.scroll{overflow:auto;max-height:420px;border:2px solid #2f5a2a;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:6px 10px;border-bottom:2px solid #1f4a22;white-space:nowrap}
+th{font-family:var(--px);font-size:9px;letter-spacing:.18em;color:var(--dim);font-weight:400;position:sticky;top:0;background:var(--panel2);cursor:pointer}
+td.n{text-align:right}tr:hover td{background:#173d1e}.dim{color:var(--dim)}
+.err{color:var(--red);min-height:1.2em;margin:8px 0}.ok{color:var(--yel)}
+.login{max-width:420px;margin:8vh auto 0}
+.note{font-size:17px;color:var(--dim);line-height:1.05;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ADMIN SYSTEMS<small>DUCKLING DIVE · OWNERS ONLY</small></h1>
+    <div id="who" hidden><span class="dim" id="whoName"></span> <button type="button" id="out">SIGN OUT</button></div>
+  </header>
+
+  <form class="card login" id="loginF" hidden autocomplete="on">
+    <h2>ADMIN SIGN IN</h2>
+    <label><span>DUCK NAME</span><input id="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>
+    <label><span>PASSWORD</span><input id="p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <div class="err" id="lerr"></div>
+    <button class="pri" type="submit" id="lgo" style="width:100%;padding:13px">SIGN IN</button>
+    <div class="note">Use the duck account that was made an admin. Anyone else is shown nothing.</div>
+  </form>
+
+  <div id="denied" class="card login" hidden>
+    <h2>NOT AN ADMIN</h2>
+    <div class="note" id="deniedMsg">This account doesn't have admin access.</div>
+  </div>
+
+  <main id="app" hidden>
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card">
+      <h2>PLAYERS</h2>
+      <div class="bar"><input id="q" placeholder="search name, duck name or email" aria-label="Search players" spellcheck="false" autocapitalize="off"><button type="button" id="csv">EXPORT CSV</button><button type="button" id="refresh">REFRESH</button></div>
+      <div class="scroll"><table><thead><tr>
+        <th data-k="uname">DUCK</th><th data-k="real_name">NAME</th><th data-k="mail">EMAIL</th><th data-k="games" class="n">GAMES</th><th data-k="best" class="n">BEST</th><th data-k="joined">JOINED</th><th></th>
+      </tr></thead><tbody id="pl"></tbody></table></div>
+      <div class="note">Names and emails are private data about kids. Don't share this page or export without a reason. Click a column to sort.</div>
+    </section>
+
+    <section class="card">
+      <h2>RECENT GAMES</h2>
+      <div class="scroll"><table><thead><tr><th>WHEN</th><th>DUCK</th><th class="n">SCORE</th><th class="n">CLEAN</th><th></th></tr></thead><tbody id="sc"></tbody></table></div>
+      <div class="note">Delete a score that's a joke or abuse. It drops off the leaderboard right away.</div>
+    </section>
+    <div class="err" id="gerr"></div>
+  </main>
+</div>
+<script>
+const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrbW52d3phcXN0Zm9ua3hpbW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgwNDAsImV4cCI6MjExMjUxNDA0MH0.ptmLisEJTRNorTQvEWza8p9_QoYiZiYd4_zFVeNLASQ";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d=>d?new Date(d).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"—";
+let sb=null,players=[],scores=[],sortK="joined",sortDir=-1;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"dd-admin-auth"}})}catch(e){}
+function show(which){["loginF","denied","app"].forEach(i=>$(i).hidden=i!==which);$("who").hidden=which==="loginF"}
+async function boot(){
+  if(!sb){show("loginF");$("lerr").textContent="Can't reach the database from here.";return}
+  const {data}=await sb.auth.getSession();
+  if(!data.session){show("loginF");return}
+  await enter(data.session.user)
+}
+async function enter(user){
+  $("whoName").textContent=(user.user_metadata&&user.user_metadata.username)||"admin";
+  const {data:ok,error}=await sb.rpc("is_admin");
+  if(error||!ok){show("denied");$("who").hidden=false;return}
+  show("app");await load()
+}
+$("loginF").onsubmit=async e=>{e.preventDefault();$("lerr").textContent="";const n=$("u").value.trim().toLowerCase(),pw=$("p").value;if(!n||!pw){$("lerr").textContent="Enter your duck name and password.";return}
+  $("lgo").disabled=true;
+  try{const {data,error}=await sb.auth.signInWithPassword({email:n+"@players.duckling-dive.app",password:pw});if(error)throw error;$("p").value="";await enter(data.user)}
+  catch(err){$("lerr").textContent="Wrong duck name or password."}
+  finally{$("lgo").disabled=false}};
+$("out").onclick=async()=>{await sb.auth.signOut();players=[];scores=[];show("loginF")};
+async function load(){
+  $("gerr").textContent="";
+  const [a,b]=await Promise.all([sb.rpc("admin_players"),sb.rpc("admin_scores",{lim:300})]);
+  if(a.error||b.error){$("gerr").textContent="Couldn't load: "+((a.error||b.error).message||"error");return}
+  players=a.data||[];scores=b.data||[];render()
+}
+function render(){
+  const day=Date.now()-864e5,g=players.reduce((s,p)=>s+Number(p.games),0),top=scores.reduce((m,s)=>Math.max(m,s.pts),0),avg=scores.length?Math.round(scores.reduce((s,x)=>s+x.pts,0)/scores.length):0,today=scores.filter(s=>new Date(s.at)>day).length;
+  $("tiles").innerHTML=[["PLAYERS",players.length],["GAMES SAVED",g],["LAST 24 HRS",today],["AVG SCORE",avg],["TOP SCORE",top]].map(([l,v])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join("");
+  const q=$("q").value.trim().toLowerCase();
+  const rows=players.filter(p=>!q||[p.uname,p.real_name,p.mail].some(x=>String(x||"").toLowerCase().includes(q))).sort((x,y)=>{const a=x[sortK],b=y[sortK];return (a>b?1:a<b?-1:0)*sortDir});
+  $("pl").innerHTML=rows.map(p=>`<tr><td>${esc(p.uname)}</td><td>${esc(p.real_name)}</td><td class="dim">${esc(p.mail)}</td><td class="n">${p.games}</td><td class="n">${p.best}</td><td class="dim">${fmt(p.joined)}</td><td><button class="bad" data-del-player="${esc(p.uid)}" data-name="${esc(p.uname)}">DELETE</button></td></tr>`).join("")||'<tr><td colspan="7" class="dim">No players yet.</td></tr>';
+  $("sc").innerHTML=scores.map(s=>`<tr><td class="dim">${fmt(s.at)}</td><td>${esc(s.uname)}</td><td class="n">${s.pts}</td><td class="n">${s.cleanp}%</td><td><button class="bad" data-del-score="${s.sid}">DELETE</button></td></tr>`).join("")||'<tr><td colspan="5" class="dim">No games yet.</td></tr>'
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.delScore){if(!confirm("Delete this score? This can't be undone."))return;const {error}=await sb.rpc("admin_delete_score",{sid:Number(t.dataset.delScore)});if(error){$("gerr").textContent=error.message;return}await load()}
+  if(t.dataset.delPlayer){if(!confirm("Delete player "+t.dataset.name+" and all their scores? This can't be undone."))return;const {error}=await sb.rpc("admin_delete_player",{target:t.dataset.delPlayer});if(error){$("gerr").textContent=error.message;return}await load()}
+});
+document.querySelector("thead").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;sortDir=sortK===k?-sortDir:1;sortK=k;render()});
+$("q").oninput=render;$("refresh").onclick=load;
+$("csv").onclick=()=>{const c=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';const csv=[["duck_name","name","email","games","best","joined"].join(",")].concat(players.map(p=>[p.uname,p.real_name,p.mail,p.games,p.best,p.joined].map(c).join(","))).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="duckling-dive-players.csv";a.click()};
+boot();
+</script>
+</body>
+</html>

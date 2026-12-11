@@ -105,6 +105,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 body.nosc .scan{display:none}body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal .why,body.bigtxt .reveal .said{font-size:24px}body.bigtxt .field input,body.bigtxt .bar input{font-size:30px}
 .mclose{background:none;border:2px solid var(--edge);color:var(--text);font-family:var(--px);font-size:12px;letter-spacing:.15em;padding:10px;width:100%;margin-top:10px}
+.lbnav{display:flex;gap:6px;align-items:center;justify-content:center;margin:0 0 8px;flex-wrap:wrap}.lbnav .htp{padding:8px 10px}.lbnav .htp[disabled]{opacity:.35}.lbnav .htp.on{background:var(--yel);color:#10260f}.calw{position:relative;display:inline-block}.calw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .lb li{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;background:#10260f;border:1px solid #2f5a2a;padding:6px 10px;font-size:20px}
 .lb li.me{border-color:var(--yel)}
@@ -158,7 +159,8 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
 <div class="modal" id="lbM" role="dialog" aria-modal="true" aria-labelledby="lbH">
   <div class="mbox clip">
     <h3 id="lbH">★ LEADERBOARD ★</h3>
-    <div class="sub2">Best score per duck</div>
+    <div class="lbnav"><button class="htp" type="button" id="lbPrev" aria-label="Previous day">◀</button><span class="calw"><button class="htp" type="button" id="lbDate">TODAY</button><input type="date" id="lbCal" aria-label="Pick a day"></span><button class="htp" type="button" id="lbNext" aria-label="Next day">▶</button><button class="htp" type="button" id="lbAll">ALL TIME</button></div>
+    <div class="sub2" id="lbSub">Best score per duck</div>
     <ol class="lb" id="lbList"><li><span></span><span>Loading…</span></li></ol>
     <button class="mclose" type="button" id="lbClose">CLOSE</button>
   </div>
@@ -761,18 +763,31 @@ async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up
  $("saveLine").textContent="Saving to the leaderboard…";
  const {error}=await sb.from("scores").insert({username:me.name,score:rec.score,clean:rec.clean});
  if(error){$("saveLine").textContent="Couldn't save your score. Try again later.";return}
- lastSaved=rec;const {count}=await sb.from("leaderboard").select("*",{count:"exact",head:true}).gt("score",rec.score);
- $("saveLine").textContent=`Saved! You're #${(count||0)+1} on the leaderboard, ${me.name}.`}
+ lastSaved=rec;const {data:rows}=await sb.rpc("leaderboard_day",{d:pstKey(),lim:1000});const above=(rows||[]).filter(r=>r.score>rec.score).length;
+ $("saveLine").textContent=`Saved! You're #${above+1} on today's leaderboard, ${me.name}.`}
 function endSave(){const rec={score,clean:Math.round(cleanP*100)};
  if(practice){$("saveLine").textContent=`Practice run · ${fmtDay(playDate)} puzzle · not on the leaderboard.`;return}
  if(!sb){$("saveLine").textContent="";return}
  if(me)saveScore(rec);else{$("saveLine").innerHTML='<button type="button" id="saveBtn">SAVE MY SCORE TO THE LEADERBOARD</button>';$("saveBtn").onclick=()=>saveScore(rec)}}
-async function openLb(){$("lbM").classList.add("on");$("lbList").innerHTML="<li><span></span><span>Loading…</span></li>";
+let lbDay="";
+async function openLb(){lbDay=pstKey();$("lbM").classList.add("on");lbLoad()}
+async function lbLoad(){const t=pstKey(),all=lbDay==="all";
+ $("lbList").innerHTML="<li><span></span><span>Loading…</span></li>";
+ $("lbDate").textContent=all?"PICK A DAY":(lbDay===t?"TODAY · ":"")+fmtDay(lbDay);$("lbAll").classList.toggle("on",all);
+ $("lbPrev").disabled=all||lbDay<=LAUNCH;$("lbNext").disabled=all||lbDay>=t;
+ $("lbCal").min=LAUNCH;$("lbCal").max=t;$("lbCal").value=all?t:lbDay;
+ $("lbSub").textContent=all?"Best score per duck, all days":"Best score per duck · "+fmtDay(lbDay)+" puzzle";
  if(!sb){$("lbList").innerHTML="<li><span></span><span>Leaderboard is offline right now.</span></li>";return}
- const {data,error}=await sb.from("leaderboard").select("username,score,clean").order("score",{ascending:false}).limit(25);
+ const want=lbDay;let data,error;
+ if(all){({data,error}=await sb.from("leaderboard").select("username,score,clean").order("score",{ascending:false}).limit(25))}
+ else{({data,error}=await sb.rpc("leaderboard_day",{d:lbDay,lim:25}))}
+ if(want!==lbDay)return;
  if(error||!data){$("lbList").innerHTML="<li><span></span><span>Couldn't load the leaderboard.</span></li>";return}
- if(!data.length){$("lbList").innerHTML="<li><span></span><span>No scores yet. Be the first duck!</span></li>";return}
+ if(!data.length){$("lbList").innerHTML=`<li><span></span><span>${all||lbDay===t?"No scores yet. Be the first duck!":"No scores that day."}</span></li>`;return}
  $("lbList").innerHTML=data.map((d,i)=>`<li class="${me&&d.username===me.name?"me":""}"><span class="rk">#${i+1}</span><span>${esc(d.username)}</span><span class="cl">${d.clean}%</span><span class="sc">${d.score}</span></li>`).join("")}
+const lbStep=n=>{if(lbDay==="all")return;const t=pstKey();let k=lbDay;if(n<0)k=prevDay(k);else{const [y,m,d]=k.split("-").map(Number);k=new Date(Date.UTC(y,m-1,d+1,12)).toISOString().slice(0,10)}if(k<LAUNCH||k>t)return;lbDay=k;lbLoad()};
+$("lbPrev").onclick=()=>lbStep(-1);$("lbNext").onclick=()=>lbStep(1);$("lbAll").onclick=()=>{lbDay=lbDay==="all"?pstKey():"all";lbLoad()};
+$("lbCal").onchange=e=>{const v=e.target.value,t=pstKey();if(!v)return;lbDay=v<LAUNCH?LAUNCH:v>t?t:v;lbLoad()};
 $("lbBtn").onclick=openLb;$("endLb").onclick=openLb;$("lbClose").onclick=()=>$("lbM").classList.remove("on");
 function alertish(t){$("saveLine").textContent=t}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("setM").classList.remove("on");closeDay();if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});

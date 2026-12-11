@@ -96,6 +96,12 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .pw{position:relative}.pw input{padding-right:84px}.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:74px;background:#1d4a22;border:2px solid var(--edge);color:var(--yel);font-family:var(--px);font-size:10px;letter-spacing:.12em;border-radius:0;padding:0}.pw button:active,.pw button[aria-pressed=true]{background:var(--yel);color:#14341c}
 .merr{min-height:22px;color:#ffb070;font-size:18px;margin-bottom:6px;text-align:center}
 .mnote{color:var(--dim);font-size:16px;text-align:center;margin-top:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid #2f5a2a}.srow:first-of-type{border-top:0}
+.srow b{display:block;font-family:var(--px);font-size:12px;letter-spacing:.1em;color:var(--yel);font-weight:400}.srow small{display:block;font-size:17px;color:var(--dim);line-height:1.05;margin-top:2px}
+.tg{flex:none;min-width:72px;background:#10260f;border:2px solid var(--edge);color:var(--dim);font-family:var(--px);font-size:11px;letter-spacing:.12em;padding:9px 8px;border-radius:0}.tg[aria-checked=true]{background:var(--yel);color:#14341c;border-color:var(--yel)}.tg.act{color:var(--yel)}
+.sabout{font-size:16px;line-height:1.05;color:var(--dim);margin:12px 0 2px;border-top:2px solid #2f5a2a;padding-top:10px}.sabout a{color:var(--yel)}
+body.nosc .scan{display:none}body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal .why,body.bigtxt .reveal .said{font-size:24px}body.bigtxt .field input,body.bigtxt .bar input{font-size:30px}
 .mclose{background:none;border:2px solid var(--edge);color:var(--text);font-family:var(--px);font-size:12px;letter-spacing:.15em;padding:10px;width:100%;margin-top:10px}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .lb li{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;background:#10260f;border:1px solid #2f5a2a;padding:6px 10px;font-size:20px}
@@ -118,6 +124,20 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
     <div class="mnote" id="aNote">Your duck name shows on the leaderboard, so don't use your real full name.</div>
     <button class="mclose" type="button" id="aClose">CLOSE</button>
   </form>
+</div>
+<div class="modal" id="setM" role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="mbox clip">
+    <h3 id="setH">⚙ SETTINGS</h3>
+    <div class="sub2">Saved on this device.</div>
+    <div class="srow"><div><b>Retro scanlines</b><small>The old-screen lines over the game.</small></div><button type="button" class="tg" id="tgScan" role="switch" aria-checked="true">ON</button></div>
+    <div class="srow"><div><b>Calm mode</b><small>Fewer animations and shakes.</small></div><button type="button" class="tg" id="tgCalm" role="switch" aria-checked="false">OFF</button></div>
+    <div class="srow"><div><b>Fact flashes</b><small>The full-screen fact between prompts.</small></div><button type="button" class="tg" id="tgFlash" role="switch" aria-checked="true">ON</button></div>
+    <div class="srow"><div><b>Big text</b><small>Larger prompts and answers.</small></div><button type="button" class="tg" id="tgBig" role="switch" aria-checked="false">OFF</button></div>
+    <div class="srow"><div><b>How to play</b><small>Watch the quick tutorial again.</small></div><button type="button" class="tg act" id="setTut">REPLAY</button></div>
+    <div class="srow"><div><b id="setWho">Not signed in</b><small>Your duck account.</small></div><button type="button" class="tg act" id="setAcct">SIGN IN</button></div>
+    <div class="sabout">Duckling Dive is for the Lucky Ducklings, teen volunteers with the Lucky Duck Foundation in San Diego. Facts come from HUD, SDRTFH and local sources, listed on the final screen. <a href="https://luckyduckfoundation.org" target="_blank" rel="noopener">luckyduckfoundation.org</a></div>
+    <button class="mclose" type="button" id="setClose">CLOSE</button>
+  </div>
 </div>
 <div class="modal" id="lbM" role="dialog" aria-modal="true" aria-labelledby="lbH">
   <div class="mbox clip">
@@ -162,7 +182,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
   <br><div class="tag">5 prompts · 2 answers each · Flock Call, then Odd Duck</div>
 </div>
 <div class="ui menu" id="menu">
-  <div class="mrow"><button class="htp" id="htpBtn">▸ HOW TO PLAY</button><button class="htp" id="lbBtn">★ LEADERBOARD</button><button class="htp acct" id="acctBtn">☺ SIGN IN</button></div>
+  <div class="mrow"><button class="htp" id="htpBtn">▸ HOW TO PLAY</button><button class="htp" id="lbBtn">★ LEADERBOARD</button><button class="htp" id="setBtn" aria-label="Settings">⚙</button><button class="htp acct" id="acctBtn">☺ SIGN IN</button></div>
   <div class="htpbox clip" id="htp" hidden>Your duckling starts stuck in a muddy pond. Each prompt comes with a real fact about homelessness. You answer every prompt twice, 25 seconds each. <b>Flock Call:</b> say the most obvious answer, the one everybody would say. <b>Odd Duck:</b> say the rarest answer you can think of. The better you read the flock, and the weirder you go, the farther your duck swims toward the clear spring and the more mud washes off. Misspell something? We'll suggest the fix, and you hit Swim again to confirm.</div>
   <button class="big clip" id="go">▶ START SWIMMING ◀</button>
   <div class="meta"><span>FOR THE LUCKY DUCKLINGS</span><span>SAN DIEGO COUNTY</span></div>
@@ -533,6 +553,15 @@ $("tskip").onclick=closeTut;
 document.addEventListener("keydown",e=>{if(!$("tutbg").classList.contains("on"))return;if(e.key==="Escape")closeTut();else if(e.key==="ArrowRight"&&ti<TUT.length-1){ti++;tutShow()}else if(e.key==="ArrowLeft"&&ti>0){ti--;tutShow()}});
 function seenTut(){try{return localStorage.getItem("dd_tut")==="1"}catch(e){return false}}
 $("htpBtn").onclick=()=>openTut(null);
+let SET={scan:true,calm:false,flash:true,big:false};try{Object.assign(SET,JSON.parse(localStorage.getItem("dd_set")||"{}"))}catch(e){}
+function applySet(){document.body.classList.toggle("nosc",!SET.scan);document.body.classList.toggle("calm",SET.calm);document.body.classList.toggle("bigtxt",SET.big);
+ [["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"]].forEach(([id,k])=>{$(id).setAttribute("aria-checked",SET[k]);$(id).textContent=SET[k]?"ON":"OFF"});
+ try{localStorage.setItem("dd_set",JSON.stringify(SET))}catch(e){}}
+[["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"]].forEach(([id,k])=>$(id).onclick=()=>{SET[k]=!SET[k];applySet()});
+applySet();
+$("setBtn").onclick=()=>{$("setM").classList.add("on");acctUI()};$("setClose").onclick=()=>$("setM").classList.remove("on");
+$("setTut").onclick=()=>{$("setM").classList.remove("on");openTut(null)};
+$("setAcct").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}else{$("setM").classList.remove("on");openAcct("in")}};
 $("go").onclick=()=>{if(seenTut())start();else openTut(start)};$("again").onclick=start;
 function start(){let played=false;try{played=!!localStorage.getItem("dd_played")}catch(e){}
  if(sb&&!me&&played){gateStart=true;openAcct("up");$("aSub").textContent="Your first swim was free. Make a free duck account to keep playing.";return}
@@ -587,7 +616,7 @@ function reveal(hit,raw,dist){phase="reveal";const R=ROUNDS[r],F=mode=="flock",T
  const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
 const FACTS=[["771,480","people were counted homeless in the U.S. on one night in 2024, a record high."],["1 IN 3","unhoused San Diegans is 55 or older."],["72%","drop in unsheltered family homelessness in San Diego County in 2025."],["81%","of unhoused people surveyed became homeless right here in San Diego County."],["4.2 MILLION","youth and young adults face homelessness on their own each year in the U.S."],["2 MILLION+","meals handed out by the Lucky Duck Foundation."],["1 IN 30","teens ages 13 to 17 experiences homelessness on their own in a year."]];
 let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,4500);f.onclick=go}
-$("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<NR)flashFact(prompt);else end()}};
+$("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<NR){if(SET.flash)flashFact(prompt);else prompt()}else end()}};
 function zoneName(){let n=ZONES[0][1];for(const [z,nm] of ZONES)if(duckX>=z)n=nm;return n}
 function rank(s){return s>=800?"GOLDEN DUCKLING":s>=600?"SQUEAKY CLEAN":s>=420?"STRONG SWIMMER":s>=220?"PADDLER":"MUDDY HATCHLING"}
 const tc=l=>(l.mode=="flock"?FLOCK:TIERS)[l.hit.t].c;
@@ -624,7 +653,7 @@ const BAD=["fuck","shit","bitch","cunt","nigg","fag","dick","pussy","cock","slut
 const nameOk=n=>/^[A-Za-z0-9_]{3,16}$/.test(n)&&!BAD.some(w=>n.toLowerCase().replace(/[_0-9]/g,m=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","_":""}[m]||m)).includes(w));
 const fakeEmail=n=>n.toLowerCase()+"@players.duckling-dive.app";
 async function loadMe(){if(!sb)return;try{const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;if(u){const {data:p}=await sb.from("profiles").select("username").eq("id",u.id).maybeSingle();me={id:u.id,name:(p&&p.username)||u.user_metadata.username}}else me=null}catch(e){me=null}acctUI()}
-function acctUI(){$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
+function acctUI(){$("setWho").textContent=me?`Signed in as ${me.name}`:"Not signed in";$("setAcct").textContent=me?"SIGN OUT":"SIGN IN";$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
 let mode2="in",gateStart=false;function setTab(m){mode2=m;$("acctM").classList.toggle("up",m=="up");$("aNote").textContent=m=="up"?"Your name and email stay private. Only your duck name shows on the leaderboard. No email verification needed.":"Your duck name shows on the leaderboard, so don't use your real full name.";$("tabIn").classList.toggle("on",m=="in");$("tabUp").classList.toggle("on",m=="up");$("aGo").textContent=m=="in"?"SIGN IN":"CREATE ACCOUNT";$("aPass").autocomplete=m=="in"?"current-password":"new-password";$("aErr").textContent=""}
 $("tabIn").onclick=()=>setTab("in");$("tabUp").onclick=()=>setTab("up");
 function openAcct(m){setTab(m||"in");$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)$("aUser").focus()}
@@ -661,7 +690,7 @@ async function openLb(){$("lbM").classList.add("on");$("lbList").innerHTML="<li>
  $("lbList").innerHTML=data.map((d,i)=>`<li class="${me&&d.username===me.name?"me":""}"><span class="rk">#${i+1}</span><span>${esc(d.username)}</span><span class="cl">${d.clean}%</span><span class="sc">${d.score}</span></li>`).join("")}
 $("lbBtn").onclick=openLb;$("endLb").onclick=openLb;$("lbClose").onclick=()=>$("lbM").classList.remove("on");
 function alertish(t){$("saveLine").textContent=t}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("setM").classList.remove("on");if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
 loadMe();
 $("copy").onclick=async()=>{const t=`Duckling Dive 🦆 My duck reached ${zoneName()}! ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\nduckling-dive.github.io`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
 </script>

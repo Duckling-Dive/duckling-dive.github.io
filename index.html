@@ -2,16 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duckling Dive">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACSklEQVR42u3dL07DcBjH4W/JBA48gmUKBbsACPwsaA5BAidAcAMMmksgxgUWFIrMcAAckgOwioa2a397HrmQ/f3k3fJuLdXxYhbYZM9TgDgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHPRpUsbDWD+edHr909sPkwPEgTgQB+JAHIiDoavGdWafrvcZsf8wORAH4kAciANxIA7i9xzjcnS52nj51+u80fWsz/cb/f307cfkwNsK4kAcIA7EgTiIPUebmu4z2lK3Fxnm/sPkQByIA3EgDsSBOIjjVuJ4ljKOZzE5EAfiQByIA3EgDmLPEecnNTnwtoI4QByIA3EgDrJze46h/Q4jfv9hciAOxIE4EAfiQBzEniP2GSltL2JyIA7EgTgQB+JAHGSnz0O6rX3G9+e60+s/mE1NDhAH4kAciANxIA7i/630oW4P0db+o+56yt5/mByIA3EgDsSBOBAHcdxKHLeSIs7bYXIgDsSBOBAH4kAcxJ4j9h9xHlK8rSAOEAfi4L8mh4urrd6Bd69Bkm2/CiYH4zpuZb48bfT3q4txT5qmj9fkYKiT4+Xm4e+l18/3XdxYn7dVqj6fQ5ODWtXZ092I7q7PHD5zIA7EgT2H92yTA3GAOBAH4kAciIMMfs9R6je3bsvkIDvxrSw+cyAOxIE4EAfiAHEgDsSBOBAHKeLX577hLO+2TA7iW1l85kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDhAH4kAciANxIA6G7ReNjmiFy6OaFgAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACSklEQVR42u3dL07DcBjH4W/JBA48gmUKBbsACPwsaA5BAidAcAMMmksgxgUWFIrMcAAckgOwioa2a397HrmQ/f3k3fJuLdXxYhbYZM9TgDgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHPRpUsbDWD+edHr909sPkwPEgTgQB+JAHIiDoavGdWafrvcZsf8wORAH4kAciANxIA7i9xzjcnS52nj51+u80fWsz/cb/f307cfkwNsK4kAcIA7EgTiIPUebmu4z2lK3Fxnm/sPkQByIA3EgDsSBOIjjVuJ4ljKOZzE5EAfiQByIA3EgDmLPEecnNTnwtoI4QByIA3EgDrJze46h/Q4jfv9hciAOxIE4EAfiQBzEniP2GSltL2JyIA7EgTgQB+JAHGSnz0O6rX3G9+e60+s/mE1NDhAH4kAciANxIA7i/630oW4P0db+o+56yt5/mByIA3EgDsSBOBAHcdxKHLeSIs7bYXIgDsSBOBAH4kAcxJ4j9h9xHlK8rSAOEAfi4L8mh4urrd6Bd69Bkm2/CiYH4zpuZb48bfT3q4txT5qmj9fkYKiT4+Xm4e+l18/3XdxYn7dVqj6fQ5ODWtXZ092I7q7PHD5zIA7EgT2H92yTA3GAOBAH4kAciIMMfs9R6je3bsvkIDvxrSw+cyAOxIE4EAfiAHEgDsSBOBAHKeLX577hLO+2TA7iW1l85kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDhAH4kAciANxIA6G7ReNjmiFy6OaFgAAAABJRU5ErkJggg==">
 <title>Duckling Dive</title>
-<meta name="claude:search" content="Duckling Dive is a rare-answer word game about homelessness, made for the Lucky Ducklings teen volunteers. Seven prompts, 25 seconds each; a muddy pixel-art duck swims from a dirty mud hole toward a crystal-clear spring, and rarer answers carry it farther and wash off more mud. Yellow and green pixel style with a cleanliness meter, spelling correction and real homelessness facts.">
+<meta name="claude:search" content="Duckling Dive is a rare-answer word game about homelessness, made for the Lucky Ducklings teen volunteers. Five prompts, two answers each, 25 seconds per answer; a muddy pixel-art duck swims from a dirty mud hole toward a crystal-clear spring, and rarer answers carry it farther and wash off more mud. Yellow and green pixel style with a cleanliness meter, spelling correction and real homelessness facts.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--panel:rgba(20,52,28,.94);--edge:#6fbf3a;--yel:#ffd23f;--lime:#b6f04a;--grn:#3fae4a;--text:#f3f8dc;--dim:#a8c48a;--mud:#8a6a3a;
 --px:"Silkscreen",monospace;--mono:"VT323",monospace;color-scheme:dark}
-*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#2a3a1e;color:var(--text);font-family:var(--mono);font-size:20px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#2a3a1e;color:var(--text);font-family:var(--mono);font-size:20px;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text;border-radius:0;-webkit-appearance:none;appearance:none}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--kb:0px}
 button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -21,7 +30,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .scan{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
 .clip{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
-.hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:flex-start;z-index:20;pointer-events:none;transition:opacity .4s}
+.hud{position:fixed;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:flex-start;z-index:20;pointer-events:none;transition:opacity .4s}
 .box{background:var(--panel);border:2px solid var(--edge);padding:6px 14px;min-width:120px}
 .box small{display:block;font-family:var(--px);font-size:10px;letter-spacing:.3em;color:var(--dim)}
 .box b{font-family:var(--px);font-weight:400;font-size:24px;color:var(--lime);font-variant-numeric:tabular-nums}
@@ -42,12 +51,12 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 
 <style>
 .ui{position:fixed;left:50%;transform:translateX(-50%);z-index:30;width:min(640px,calc(100% - 32px))}
-.title{top:4vh;text-align:center}
+.title{top:calc(4vh + var(--st));text-align:center}
 .logo{font-family:var(--px);font-size:clamp(40px,9vw,84px);color:var(--yel);line-height:1;letter-spacing:.03em;text-shadow:0 4px 0 #2f7a2a,0 8px 0 #183d1c,0 0 30px rgba(255,210,63,.35);animation:wob 3.5s ease-in-out infinite}
 @keyframes wob{50%{transform:translateY(-6px) rotate(-1deg)}}
 .sub,.tag{display:inline-block;background:rgba(255,246,200,.85);padding:4px 12px}.sub{font-family:var(--px);color:#1d4a1f;letter-spacing:.45em;font-size:clamp(12px,2.4vw,18px);margin-top:18px;text-shadow:0 1px 0 #fff9}
 .tag{color:#2e4d22;margin-top:12px;font-size:22px;text-shadow:0 1px 0 #fff9}
-.menu{bottom:8vh;display:flex;flex-direction:column;gap:12px}
+.menu{bottom:calc(8vh + var(--sb));display:flex;flex-direction:column;gap:12px}
 .big{background:var(--yel);border:0;color:#183d1c;font-family:var(--px);letter-spacing:.22em;font-size:22px;padding:18px;width:100%;box-shadow:0 6px 0 #2f7a2a,0 0 0 3px #183d1c}
 .big:hover{background:#ffe066}.big:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7a2a,0 0 0 3px #183d1c}
 .htp{font-family:var(--px);font-size:12px;letter-spacing:.2em;color:var(--text);background:var(--panel);border:2px solid var(--edge);text-align:left;padding:6px 12px;align-self:flex-start}
@@ -56,7 +65,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .meta{display:flex;justify-content:space-between;font-family:var(--px);font-size:11px;letter-spacing:.15em;color:var(--text);text-shadow:0 1px 2px #000a}
 </style>
 <style>
-.tutbg{position:fixed;inset:0;z-index:60;background:rgba(10,24,10,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.tutbg{position:fixed;inset:0;z-index:60;background:rgba(10,24,10,.45);display:none;align-items:center;justify-content:center;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb))}
 .tutbg.on{display:flex}
 .tut{width:min(520px,100%);background:var(--panel);border:3px solid var(--yel);padding:20px 22px;text-align:center;animation:pop2 .3s ease-out}
 @keyframes pop2{from{transform:scale(.92);opacity:0}}
@@ -73,15 +82,15 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 </style>
 <style>
 .mrow{display:flex;gap:8px;flex-wrap:wrap}.mrow .acct{margin-left:auto}
-.modal{position:fixed;inset:0;z-index:70;background:rgba(10,24,10,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(10,24,10,.5);display:none;align-items:center;justify-content:center;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb))}
 .modal.on{display:flex}
-.mbox{width:min(460px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:3px solid var(--yel);padding:18px 20px;animation:pop2 .25s ease-out}
+.mbox{width:min(460px,100%);max-height:100%;-webkit-overflow-scrolling:touch;overflow:auto;background:var(--panel);border:3px solid var(--yel);padding:18px 20px;animation:pop2 .25s ease-out}
 .mbox h3{font-family:var(--px);font-weight:400;font-size:22px;color:var(--yel);margin:0 0 4px;letter-spacing:.06em;text-align:center}
 .mbox .sub2{text-align:center;color:var(--dim);font-size:18px;margin-bottom:12px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;background:#10260f;border:2px solid #2f5a2a;color:var(--dim);font-family:var(--px);font-size:12px;letter-spacing:.12em;padding:9px}
 .tabs button.on{border-color:var(--yel);color:var(--yel)}
 .fld{display:block;margin-bottom:10px}.fld span{display:block;font-family:var(--px);font-size:11px;letter-spacing:.2em;color:var(--dim);margin-bottom:4px}
-.fld input{width:100%;background:#10260f;border:2px solid var(--edge);color:#fff;font-family:var(--mono);font-size:24px;padding:7px 10px;outline:none}
+.fld input{width:100%;background:#10260f;border:2px solid var(--edge);color:#fff;font-family:var(--mono);font-size:24px;border-radius:0;padding:7px 10px;outline:none}
 .fld input:focus{border-color:var(--yel)}
 .merr{min-height:22px;color:#ffb070;font-size:18px;margin-bottom:6px;text-align:center}
 .mnote{color:var(--dim);font-size:16px;text-align:center;margin-top:10px}
@@ -98,7 +107,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
     <h3 id="acctH">YOUR DUCK ACCOUNT</h3>
     <div class="sub2">Save your scores and get on the leaderboard.</div>
     <div class="tabs"><button type="button" id="tabIn" class="on">SIGN IN</button><button type="button" id="tabUp">CREATE ACCOUNT</button></div>
-    <label class="fld"><span>DUCK NAME</span><input id="aUser" autocomplete="username" maxlength="16" placeholder="3–16 letters, numbers, _" spellcheck="false" autocapitalize="off"></label>
+    <label class="fld"><span>DUCK NAME</span><input id="aUser" autocomplete="username" autocorrect="off" maxlength="16" placeholder="3–16 letters, numbers, _" spellcheck="false" autocapitalize="off"></label>
     <label class="fld"><span>PASSWORD</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="at least 6 characters"></label>
     <div class="merr" id="aErr"></div>
     <button class="big clip" id="aGo" type="submit">SIGN IN</button>
@@ -156,7 +165,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 </div>
 
 <style>
-.card{top:min(13vh,96px);background:var(--panel);border:2px solid var(--edge);padding:14px 22px;display:none;animation:drop .5s ease-out}
+.card{top:calc(min(13vh,96px) + var(--st));max-height:calc(100% - 210px - var(--st) - var(--sb));overflow:auto;background:var(--panel);border:2px solid var(--edge);padding:14px 22px;display:none;animation:drop .5s ease-out}
 @keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
 .card.odd{border-color:var(--lime)}.card .mode{display:inline-block;font-family:var(--px);font-size:13px;letter-spacing:.2em;padding:3px 10px;margin-bottom:6px;background:var(--yel);color:#183d1c}.card.odd .mode{background:var(--lime)}.card .k{font-family:var(--px);font-size:12px;letter-spacing:.35em;color:var(--yel)}
 .card h2{font-family:var(--px);font-weight:400;font-size:clamp(19px,3.4vw,28px);margin:8px 0;line-height:1.2;color:#fff;text-wrap:balance}
@@ -164,7 +173,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .card .fact{margin-top:10px;padding-top:10px;border-top:1px dashed var(--edge);font-size:19px;line-height:1.2;color:#dfeec4}
 .card .fact b{font-family:var(--px);font-weight:400;font-size:11px;letter-spacing:.25em;color:var(--lime);display:block;margin-bottom:4px}
 .card .fact small{color:var(--dim);font-size:16px}
-.countdown{bottom:40px;text-align:center;display:none}
+.countdown{bottom:calc(40px + var(--sb));text-align:center;display:none}
 .countdown span{background:var(--panel);border:2px solid var(--edge);padding:6px 16px;font-family:var(--px);font-size:12px;letter-spacing:.15em;color:var(--text)}
 </style>
 <div class="ui card clip" id="card">
@@ -176,7 +185,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 <div class="ui countdown" id="cd"><span class="clip" id="cdt"></span></div>
 
 <style>
-.bar{bottom:0;padding:14px 0 22px;display:none;align-items:center;gap:12px;width:min(640px,calc(100% - 24px))}
+.bar{bottom:var(--kb);padding:14px 0 calc(22px + var(--sb));display:none;align-items:center;gap:12px;width:min(640px,calc(100% - 24px))}
 .ring{position:relative;width:64px;height:64px;flex:none;background:var(--panel);border-radius:50%}
 .ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--px);font-weight:400;font-size:20px;color:var(--lime)}
@@ -199,14 +208,14 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
   <div class="ring" id="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="27" stroke="#24402a"/><circle id="arc" cx="32" cy="32" r="27" stroke="#b6f04a" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="secs">25</b></div>
   <form class="field" id="form" autocomplete="off">
     <div class="toast clip" id="toast"><div class="q" id="tq"></div><small id="ts"></small></div>
-    <input id="ans" placeholder="type one answer…" aria-label="Your answer" enterkeyhint="go" spellcheck="false" autocapitalize="off">
+    <input id="ans" placeholder="type one answer…" aria-label="Your answer" enterkeyhint="go" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">
     <div class="tbar" id="tbar"></div>
   </form>
   <button class="dive clip" id="diveBtn" type="button">SWIM</button>
 </div>
 
 <style>
-.reveal{top:min(11vh,80px);text-align:center;display:none;flex-direction:column;align-items:center;gap:8px;animation:fade .5s ease-out;background:var(--panel);border:2px solid var(--edge);padding:16px 20px}
+.reveal{top:calc(min(11vh,80px) + var(--st));max-height:calc(100% - 100px - var(--st) - var(--sb));overflow:auto;text-align:center;display:none;flex-direction:column;align-items:center;gap:8px;animation:fade .5s ease-out;background:var(--panel);border:2px solid var(--edge);padding:16px 20px}
 @keyframes fade{from{opacity:0;transform:translate(-50%,10px)}}
 .reveal canvas{image-rendering:pixelated;animation:wob 2s ease-in-out infinite}
 .reveal h3{font-family:var(--px);font-weight:400;font-size:32px;letter-spacing:.16em;margin:0}
@@ -230,7 +239,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 </div>
 
 <style>
-.end{top:5vh;bottom:3vh;display:none;flex-direction:column;gap:14px;overflow:auto;text-align:center;align-items:center;background:#14341c;border:3px solid var(--yel);padding:18px 18px 16px;width:min(620px,calc(100% - 24px))}
+.end{top:calc(4vh + var(--st));bottom:calc(3vh + var(--sb));-webkit-overflow-scrolling:touch;display:none;flex-direction:column;gap:14px;overflow:auto;text-align:center;align-items:center;background:#14341c;border:3px solid var(--yel);padding:18px 18px 16px;width:min(620px,calc(100% - 24px))}
 .end .k{font-family:var(--px);letter-spacing:.35em;font-size:12px;color:#183d1c;background:var(--yel);padding:5px 12px}
 .end .pond{width:100%;image-rendering:pixelated;border:3px solid #10260f;display:block;aspect-ratio:320/110;flex:none}
 .end .zone2{font-family:var(--px);font-size:clamp(22px,4.6vw,34px);color:#fff;line-height:1.1;text-shadow:0 3px 0 #10260f}
@@ -262,6 +271,28 @@ details.all summary::before{content:"▸ "}details.all[open] summary::before{con
 .row2 .ghost{background:none;color:var(--text);box-shadow:none;border:2px solid var(--edge)}
 .end .help{font-size:17px;color:#dfeec4;border-top:1px dashed #2f5a2a;padding-top:12px}.end a{color:var(--yel)}
 .end .src{font-size:14px;color:var(--dim)}.end .src a{color:var(--dim)}
+body.kb .bar{padding-bottom:10px}
+body.kb .card{top:calc(64px + var(--st));max-height:calc(100% - var(--kb) - 170px - var(--st))}
+body.kb .card .fact,body.kb .card .hint,body.kb .card .k{display:none}
+body.kb .card{padding:8px 12px}body.kb .card h2{font-size:17px;margin:4px 0 0}body.kb .card .mode{font-size:10px;margin-bottom:2px}
+body.kb .toast{padding:6px 12px}body.kb .toast .q{font-size:18px}body.kb .toast small{font-size:9px}
+body.kb .toast{bottom:calc(100% + 10px)}
+@media (max-width:520px){
+ .hud{width:calc(100% - 16px)}.box{min-width:84px;padding:4px 10px}.box b{font-size:19px}.box small{font-size:9px;letter-spacing:.2em}
+ .prog i{width:11px;height:11px}.prog small{font-size:8px}
+ .ui{width:calc(100% - 20px)}
+ .card{padding:12px 14px;top:calc(62px + var(--st))}.card h2{font-size:19px;margin:6px 0}.card .k{font-size:10px}.card .mode{font-size:11px}
+ .card .fact{font-size:17px;margin-top:8px;padding-top:8px}.card .fact small{font-size:14px}.card .hint{font-size:9px;letter-spacing:.1em}
+ .bar{width:calc(100% - 16px);gap:8px;padding-top:10px}.ring{width:52px;height:52px}.ring svg{width:52px;height:52px}.ring b{font-size:17px}
+ .field input{font-size:22px;padding:8px 10px}.dive{font-size:15px;padding:13px 10px}
+ .toast{white-space:normal;width:max-content;max-width:calc(100vw - 32px)}.toast .q{font-size:21px}
+ .reveal{top:calc(60px + var(--st));padding:12px 14px;gap:6px}.reveal canvas{width:64px;height:56px}.reveal h3{font-size:24px}.reveal .said{font-size:22px}.reveal .why{font-size:17px}
+ .logo{font-size:44px}.tag{font-size:19px}.menu{gap:10px}.big{font-size:18px;padding:15px}
+ .mrow .htp{font-size:10px;padding:6px 8px;letter-spacing:.12em}
+ .tut{padding:16px}.tut h3{font-size:19px}.tut p{font-size:19px}
+ .flash .fcard{padding:16px}
+}
+@media (max-height:700px){.card .fact{font-size:16px}.title{top:calc(2vh + var(--st))}.logo{font-size:40px}.sub{margin-top:10px}}
 @media (max-width:480px){.meter2 .lbls span:nth-child(3){display:none}.best{grid-template-columns:1fr}.row2{grid-template-columns:1fr 1fr}.row2 #again{grid-column:1/-1}}
 </style>
 <div class="ui end clip" id="end">
@@ -470,6 +501,12 @@ setClean();
 function sq(){$("sq").innerHTML=Array.from({length:NR},(_,i)=>`<i class="${i<r?"done":i==r?"now":""}"></i>`).join("");$("pn").textContent=`PROMPT ${Math.min(r+1,NR)} OF ${NR}`}
 function setClean(){cleanP=cAt(duckX);const p=Math.round(cleanP*100);$("clean").textContent=p+"%";$("meter").style.width=p+"%"}
 
+/* ---------- iOS: keep the answer box above the keyboard ---------- */
+(function(){const vv=window.visualViewport;if(!vv)return;const root=document.documentElement;
+ const fit=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));root.style.setProperty("--kb",kb+"px");document.body.classList.toggle("kb",kb>80);if(kb>80&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)};
+ vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);window.addEventListener("orientationchange",()=>setTimeout(()=>{fit();resize()},300))})();
+document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")setTimeout(()=>window.scrollTo(0,0),50)});
+document.addEventListener("gesturestart",e=>e.preventDefault());
 /* ---------- first-time tutorial ---------- */
 const TUT=[
  {h:"MEET YOUR DUCKLING",b:"<p>It's stuck right on the line between a muddy pond and a clean one. Your answers decide which way it swims.</p><p>Get it all the way to the <b style='color:#6fe0ff'>Crystal Spring</b>.</p>",d:"split"},
@@ -559,7 +596,7 @@ function drawPond(){const c=$("ePond").getContext("2d"),W=320,p=cleanP;c.imageSm
  drawDuck(c,144,40,2,mudLevel(),false,null);c.fillStyle=grad(WAT,p);c.fillRect(146,63,28,8);c.fillStyle="#e8fbff";c.globalAlpha=.7;c.fillRect(141,63,38,1);c.globalAlpha=1;
  if(p>.85){c.fillStyle="#fff";[[134,44],[182,50],[160,36]].forEach(([x,y])=>{c.fillRect(x,y,2,2)})}}
 function countUp(el,to,suf,ms){const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)})(t0)}
-function end(){phase="end";show("reveal",0);r=NR;sq();
+function end(){phase="end";show("reveal",0);r=NR;sq();$("hud").classList.add("off");
  const pc=Math.round(cleanP*100),gold=log.filter(l=>l.pts==100).length;drawPond();
  $("eZone").textContent=zoneName();$("eRank").textContent=rank(score);
  $("eFog").style.width="100%";$("ePin").style.left="0%";setTimeout(()=>{$("eFog").style.width=(100-pc)+"%";$("ePin").style.left=pc+"%"},80);
@@ -582,7 +619,7 @@ async function loadMe(){if(!sb)return;try{const {data}=await sb.auth.getSession(
 function acctUI(){$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
 let mode2="in";function setTab(m){mode2=m;$("tabIn").classList.toggle("on",m=="in");$("tabUp").classList.toggle("on",m=="up");$("aGo").textContent=m=="in"?"SIGN IN":"CREATE ACCOUNT";$("aPass").autocomplete=m=="in"?"current-password":"new-password";$("aErr").textContent=""}
 $("tabIn").onclick=()=>setTab("in");$("tabUp").onclick=()=>setTab("up");
-function openAcct(m){if(!sb){alertish("Leaderboard is offline right now.");return}setTab(m||"in");$("acctM").classList.add("on");$("aUser").focus()}
+function openAcct(m){setTab(m||"in");$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)$("aUser").focus()}
 function closeAcct(){$("acctM").classList.remove("on");pendingSave=null}
 $("aClose").onclick=closeAcct;
 $("acctBtn").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}else openAcct("in")};
@@ -590,11 +627,11 @@ $("acctF").onsubmit=async e=>{e.preventDefault();const n=$("aUser").value.trim()
  if(!nameOk(n)){$("aErr").textContent="Use 3–16 letters, numbers or _ (and keep it friendly).";return}
  if(pw.length<6){$("aErr").textContent="Password needs at least 6 characters.";return}
  $("aGo").disabled=true;$("aGo").textContent="…";
- try{if(mode2=="up"){const {data:t}=await sb.from("profiles").select("id").ilike("username",n).maybeSingle();if(t)throw new Error("That duck name is taken. Try another.");
+ try{if(mode2=="up"){const {data:t}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();if(t)throw new Error("That duck name is taken. Try another.");
    const {error}=await sb.auth.signUp({email:fakeEmail(n),password:pw,options:{data:{username:n}}});if(error)throw error}
   else{const {error}=await sb.auth.signInWithPassword({email:fakeEmail(n),password:pw});if(error)throw new Error("Wrong duck name or password.")}
   await loadMe();const ps=pendingSave;$("acctM").classList.remove("on");pendingSave=null;if(ps)await saveScore(ps)}
- catch(err){let m=err.message||"Something went wrong.";if(/already registered|Database error/i.test(m))m="That duck name is taken. Try another.";$("aErr").textContent=m}
+ catch(err){let m=err.message||"Something went wrong.";if(/fetch|network|load failed/i.test(m))m="Can't reach the leaderboard right now. Check your connection and try again.";if(/already registered|Database error/i.test(m))m="That duck name is taken. Try another.";$("aErr").textContent=m}
  finally{$("aGo").disabled=false;setTab(mode2)}};
 async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up");return}
  $("saveLine").textContent="Saving to the leaderboard…";

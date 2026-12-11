@@ -128,6 +128,17 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
     <button class="mclose" type="button" id="aClose">CLOSE</button>
   </form>
 </div>
+<div class="modal" id="joinM" role="dialog" aria-modal="true" aria-labelledby="joinH">
+  <form class="mbox clip" id="joinF" autocomplete="off" novalidate>
+    <h3 id="joinH">WHO'S SWIMMING?</h3>
+    <div class="sub2">Tell us who you are before your first swim.</div>
+    <label class="fld"><span>YOUR NAME</span><input id="jReal" autocomplete="name" maxlength="40" placeholder="first name is fine" spellcheck="false"></label>
+    <label class="fld"><span>DUCK NAME</span><input id="jDuck" autocomplete="off" autocorrect="off" maxlength="16" placeholder="3–16 letters, numbers, _" spellcheck="false" autocapitalize="off"></label>
+    <div class="merr" id="jErr"></div>
+    <button class="big clip" id="jGo" type="submit">LET'S SWIM</button>
+    <div class="mnote">Your real name stays private. Only your duck name can ever be shown to other players.</div>
+  </form>
+</div>
 <div class="modal" id="dayM" role="dialog" aria-modal="true" aria-labelledby="dayH">
   <div class="mbox clip">
     <h3 id="dayH">TODAY'S SWIM IS DONE</h3>
@@ -647,7 +658,7 @@ $("setBtn").onclick=()=>{$("setM").classList.add("on");acctUI()};$("setClose").o
 $("setTut").onclick=()=>{$("setM").classList.remove("on");openTut(null)};
 $("setAcct").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}else{$("setM").classList.remove("on");openAcct("in")}};
 $("go").onclick=()=>{if(seenTut())start();else openTut(start)};$("again").onclick=start;
-function start(){let played=false;try{played=!!localStorage.getItem("dd_played")}catch(e){}
+function start(){if(sb&&!me&&!guest){joinThen=start;openJoin();return}let played=false;try{played=!!localStorage.getItem("dd_played")}catch(e){}
  if(sb&&!me&&played){gateStart=true;openAcct("up");$("aSub").textContent="Your first swim was free. Make a free duck account to keep playing.";return}
  proceed()}
 function proceed(){const t=pstKey();if(DAYS()[t]){openDay();return}practice=false;playDate=t;startGame()}
@@ -734,15 +745,16 @@ function end(){phase="end";saveDay(playDate,{score,clean:Math.round(cleanP*100)}
 /* ---------- accounts + leaderboard (Supabase) ---------- */
 const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrbW52d3phcXN0Zm9ua3hpbW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgwNDAsImV4cCI6MjExMjUxNDA0MH0.ptmLisEJTRNorTQvEWza8p9_QoYiZiYd4_zFVeNLASQ";
 let sb=null,me=null,pendingSave=null,lastSaved=null;
+let guest=null,joinThen=null;try{guest=JSON.parse(localStorage.getItem("dd_guest")||"null")}catch(e){}
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const BAD=["fuck","shit","bitch","cunt","nigg","fag","dick","pussy","cock","slut","whore","rape","nazi","hitler","porn","sex","penis","vagina","retard","kys"];
 const nameOk=n=>/^[A-Za-z0-9_]{3,16}$/.test(n)&&!BAD.some(w=>n.toLowerCase().replace(/[_0-9]/g,m=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","_":""}[m]||m)).includes(w));
 const fakeEmail=n=>n.toLowerCase()+"@players.duckling-dive.app";
 async function loadMe(){if(!sb)return;try{const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;if(u){const {data:p}=await sb.from("profiles").select("username").eq("id",u.id).maybeSingle();me={id:u.id,name:(p&&p.username)||u.user_metadata.username}}else me=null}catch(e){me=null}acctUI()}
-function acctUI(){$("setWho").textContent=me?`Signed in as ${me.name}`:"Not signed in";$("setAcct").textContent=me?"SIGN OUT":"SIGN IN";$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
+function acctUI(){$("setWho").textContent=me?`Signed in as ${me.name}`:(guest?`Playing as ${guest.duck} (no account)`:"Not signed in");$("setAcct").textContent=me?"SIGN OUT":"SIGN IN";$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
 let mode2="in",gateStart=false;function setTab(m){mode2=m;$("acctM").classList.toggle("up",m=="up");$("aNote").textContent=m=="up"?"Your name and email stay private. Only your duck name shows on the leaderboard. No email verification needed.":"Your duck name shows on the leaderboard, so don't use your real full name.";$("tabIn").classList.toggle("on",m=="in");$("tabUp").classList.toggle("on",m=="up");$("aGo").textContent=m=="in"?"SIGN IN":"CREATE ACCOUNT";$("aPass").autocomplete=m=="in"?"current-password":"new-password";$("aErr").textContent=""}
 $("tabIn").onclick=()=>setTab("in");$("tabUp").onclick=()=>setTab("up");
-function openAcct(m){setTab(m||"in");$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)$("aUser").focus()}
+function openAcct(m){setTab(m||"in");if(guest){if(!$("aReal").value)$("aReal").value=guest.name;if(!$("aUser").value)$("aUser").value=guest.duck}$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)$("aUser").focus()}
 function closeAcct(){$("acctM").classList.remove("on");pendingSave=null;gateStart=false;$("aSub").textContent="Save your scores and get on the leaderboard.";hidePw()}
 function hidePw(){const i=$("aPass");i.type="password";$("pwEye").textContent="SHOW";$("pwEye").setAttribute("aria-pressed","false")}
 $("aClose").onclick=closeAcct;
@@ -768,6 +780,7 @@ async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up
 function endSave(){const rec={score,clean:Math.round(cleanP*100)};
  if(practice){$("saveLine").textContent=`Practice run · ${fmtDay(playDate)} puzzle · not on the leaderboard.`;return}
  if(!sb){$("saveLine").textContent="";return}
+ if(!me&&guest)sb.rpc("guest_score",{gid:guest.id,sc:rec.score,cl:rec.clean}).then(()=>{},()=>{});
  if(me)saveScore(rec);else{$("saveLine").innerHTML='<button type="button" id="saveBtn">SAVE MY SCORE TO THE LEADERBOARD</button>';$("saveBtn").onclick=()=>saveScore(rec)}}
 let lbDay="";
 async function openLb(){lbDay=pstKey();$("lbM").classList.add("on");lbLoad()}
@@ -791,7 +804,15 @@ $("lbCal").onchange=e=>{const v=e.target.value,t=pstKey();if(!v)return;lbDay=v<L
 $("lbBtn").onclick=openLb;$("endLb").onclick=openLb;$("lbClose").onclick=()=>$("lbM").classList.remove("on");
 function alertish(t){$("saveLine").textContent=t}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("setM").classList.remove("on");closeDay();if($("acctM").classList.contains("on"))closeAcct();$("lbM").classList.remove("on")}});
-loadMe();
+function openJoin(){if(!sb||me||guest)return;$("jErr").textContent="";$("joinM").classList.add("on");setTimeout(()=>$("jReal").focus(),50)}
+$("joinF").onsubmit=async e=>{e.preventDefault();const rn=$("jReal").value.trim(),dn=$("jDuck").value.trim();$("jErr").textContent="";
+ if(!rn){$("jErr").textContent="Add your name.";return}
+ if(!nameOk(dn)){$("jErr").textContent="Use 3–16 letters, numbers or _ (and keep it friendly).";return}
+ $("jGo").disabled=true;$("jGo").textContent="…";
+ try{const {data,error}=await sb.rpc("guest_join",{full_name:rn,duck:dn});if(error)throw error;guest={id:data,name:rn,duck:dn};try{localStorage.setItem("dd_guest",JSON.stringify(guest))}catch(e2){}acctUI();$("joinM").classList.remove("on");if(joinThen){const f=joinThen;joinThen=null;f()}}
+ catch(err){let m=err.message||"Something went wrong.";if(/fetch|network|load failed/i.test(m))m="Can't reach the game server. Check your connection and try again.";$("jErr").textContent=m}
+ finally{$("jGo").disabled=false;$("jGo").textContent="LET'S SWIM"}};
+loadMe().then(()=>openJoin());
 $("copy").onclick=async()=>{const t=`Duckling Dive 🦆 My duck reached ${zoneName()}! ${Math.round(cleanP*100)}% clean · ${score} pts (${rank(score)})\nduckling-dive.github.io`;try{await navigator.clipboard.writeText(t);$("copy").textContent="COPIED!"}catch(e){$("copy").textContent="COPY FAILED"}setTimeout(()=>$("copy").textContent="COPY SCORE",1800)};
 </script>
 </body>

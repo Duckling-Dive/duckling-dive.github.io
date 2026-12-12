@@ -95,6 +95,8 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .fld input:focus{border-color:var(--yel)}
 .upOnly{display:none}#acctM.up .upOnly{display:block}
 .pw{position:relative}.pw input{padding-right:84px}.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:74px;background:#1d4a22;border:2px solid var(--edge);color:var(--yel);font-family:var(--px);font-size:10px;letter-spacing:.12em;border-radius:0;padding:0}.pw button:active,.pw button[aria-pressed=true]{background:var(--yel);color:#14341c}
+.ferr{font-size:16px;line-height:1.25;color:#ffb070;margin-top:4px;min-height:0}.ferr:empty{display:none}.ferr.good{color:var(--lime)}.ferr button{background:none;border:0;padding:0;color:var(--yel);font:inherit;text-decoration:underline;cursor:pointer}
+.fld.bad input{border-color:#ff8a4a;background:#2a1a0e}.fld.good input{border-color:#6fbf3a}.fld span i{font-style:normal;opacity:.6;letter-spacing:.1em}
 .merr{min-height:22px;color:#ffb070;font-size:18px;margin-bottom:6px;text-align:center}
 .mnote{color:var(--dim);font-size:16px;text-align:center;margin-top:10px}
 .cdown{text-align:center;background:var(--panel2);border:2px solid #2f5a2a;padding:10px;margin:8px 0 14px}.cdown b{display:block;font-family:var(--px);font-size:34px;color:var(--yel);letter-spacing:.08em;margin:6px 0}.cdown small{font-family:var(--px);font-size:9px;letter-spacing:.2em;color:var(--dim)}
@@ -119,10 +121,10 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
     <h3 id="acctH">YOUR DUCK ACCOUNT</h3>
     <div class="sub2" id="aSub">Save your scores and get on the leaderboard.</div>
     <div class="tabs"><button type="button" id="tabIn" class="on">SIGN IN</button><button type="button" id="tabUp">CREATE ACCOUNT</button></div>
-    <label class="fld upOnly"><span>YOUR NAME</span><input id="aReal" autocomplete="name" maxlength="40" placeholder="first name is fine" spellcheck="false"></label>
-    <label class="fld upOnly"><span>EMAIL</span><input id="aMail" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="you@example.com" spellcheck="false" autocapitalize="off" autocorrect="off"></label>
-    <label class="fld"><span>DUCK NAME</span><input id="aUser" autocomplete="username" autocorrect="off" maxlength="16" placeholder="3–16 letters, numbers, _" spellcheck="false" autocapitalize="off"></label>
-    <label class="fld"><span>PASSWORD</span><div class="pw"><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="at least 6 characters" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="pwEye" aria-label="Show password" aria-pressed="false">SHOW</button></div></label>
+    <label class="fld upOnly" id="fReal"><span>YOUR NAME <i>(OPTIONAL)</i></span><input id="aReal" autocomplete="name" maxlength="40" placeholder="first name is fine" spellcheck="false"><div class="ferr" id="eReal"></div></label>
+    <label class="fld upOnly" id="fMail"><span>EMAIL <i>(OPTIONAL)</i></span><input id="aMail" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="you@example.com" spellcheck="false" autocapitalize="off" autocorrect="off"><div class="ferr" id="eMail"></div></label>
+    <label class="fld" id="fUser"><span>DUCK NAME</span><input id="aUser" autocomplete="username" autocorrect="off" maxlength="24" placeholder="3–16 letters, numbers, _" spellcheck="false" autocapitalize="off"><div class="ferr" id="eUser"></div></label>
+    <label class="fld" id="fPass"><span>PASSWORD</span><div class="pw"><input id="aPass" type="password" autocomplete="current-password" minlength="6" placeholder="at least 6 characters" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="pwEye" aria-label="Show password" aria-pressed="false">SHOW</button></div><div class="ferr" id="ePass"></div></label>
     <div class="merr" id="aErr"></div>
     <button class="big clip" id="aGo" type="submit">SIGN IN</button>
     <div class="mnote" id="aNote">Your duck name shows on the leaderboard, so don't use your real full name.</div>
@@ -847,25 +849,63 @@ const nameOk=n=>/^[A-Za-z0-9_]{3,16}$/.test(n)&&!BAD.some(w=>n.toLowerCase().rep
 const fakeEmail=n=>n.toLowerCase()+"@players.duckling-dive.app";
 async function loadMe(){if(!sb)return;try{const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;if(u){const {data:p}=await sb.from("profiles").select("username").eq("id",u.id).maybeSingle();me={id:u.id,name:(p&&p.username)||u.user_metadata.username}}else me=null}catch(e){me=null}acctUI()}
 function acctUI(){$("setWho").textContent=me?`Signed in as ${me.name}`:(guest?`Playing as ${guest.duck} (no account)`:"Not signed in");$("setAcct").textContent=me?"SIGN OUT":"SIGN IN";$("acctBtn").textContent=me?`☺ ${me.name} · SIGN OUT`:"☺ SIGN IN"}
-let mode2="in",gateStart=false;function setTab(m){mode2=m;$("acctM").classList.toggle("up",m=="up");$("aNote").textContent=m=="up"?"Your name and email stay private. Only your duck name shows on the leaderboard. No email verification needed.":"Your duck name shows on the leaderboard, so don't use your real full name.";$("tabIn").classList.toggle("on",m=="in");$("tabUp").classList.toggle("on",m=="up");$("aGo").textContent=m=="in"?"SIGN IN":"CREATE ACCOUNT";$("aPass").autocomplete=m=="in"?"current-password":"new-password";$("aErr").textContent=""}
-$("tabIn").onclick=()=>setTab("in");$("tabUp").onclick=()=>setTab("up");
-function openAcct(m){setTab(m||"in");if(guest){if(!$("aReal").value)$("aReal").value=guest.name;if(!$("aUser").value)$("aUser").value=guest.duck}$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)$("aUser").focus()}
-function closeAcct(){$("acctM").classList.remove("on");pendingSave=null;gateStart=false;$("aSub").textContent="Save your scores and get on the leaderboard.";hidePw()}
+let mode2="in",gateStart=false;function setTab(m){mode2=m;$("acctM").classList.toggle("up",m=="up");$("aNote").textContent=m=="up"?"Your name and email stay private. Only your duck name shows on the leaderboard. No email verification needed.":"Your duck name shows on the leaderboard, so don't use your real full name.";$("tabIn").classList.toggle("on",m=="in");$("tabUp").classList.toggle("on",m=="up");$("aGo").textContent=m=="in"?"SIGN IN":"CREATE ACCOUNT";$("aPass").autocomplete=m=="in"?"current-password":"new-password";$("aErr").textContent="";clearFields()}
+$("tabIn").onclick=()=>setTab("in");$("tabUp").onclick=()=>{setTab("up");checkAll(false)};
+const FLD={User:["fUser","eUser"],Pass:["fPass","ePass"],Mail:["fMail","eMail"],Real:["fReal","eReal"]};let touched={};
+function fset(k,msg,good,srv){const [f,e]=FLD[k];$(e).dataset.v=srv?$({User:"aUser",Pass:"aPass",Mail:"aMail",Real:"aReal"}[k]).value:"\u0000";$(f).classList.toggle("bad",!!msg&&!good);$(f).classList.toggle("good",!!good);const el=$(e);el.classList.toggle("good",!!good);if(typeof msg==="string"&&msg.includes("<button"))el.innerHTML=msg;else el.textContent=msg||""}
+function clearFields(){touched={};for(const k in FLD)fset(k,"");clearTimeout(availT);lastAvail=null}
+const plural=(n,w)=>`${n} more ${w}${n==1?"":"s"}`;
+function userIssue(n){if(!n)return"Type a duck name.";if(/\s/.test(n))return`No spaces allowed. Try “${n.replace(/\s+/g,"_")}”.`;
+ const badc=[...new Set(n.replace(/[A-Za-z0-9_]/g,""))];if(badc.length)return`${badc.map(c=>"“"+c+"”").join(" ")} ${badc.length>1?"aren't":"isn't"} allowed. Use only letters, numbers and _.`;
+ if(n.length<3)return`Too short. Add ${plural(3-n.length,"character")} (3–16).`;if(n.length>16)return`Too long by ${n.length-16}. Keep it to 16 characters.`;
+ if(!nameOk(n))return"That name isn't allowed. Pick a friendlier one.";return""}
+function passIssue(pw){if(!pw)return"Type a password.";if(pw.length<6)return mode2=="up"?`Too short. Add ${plural(6-pw.length,"character")} (at least 6).`:`That's only ${pw.length} character${pw.length==1?"":"s"}. Passwords are at least 6.`;
+ if(mode2=="up"&&pw!==pw.trim())return"Your password starts or ends with a space. Remove it so you don't get locked out.";return""}
+function mailIssue(em){if(!em)return"";if(/\s/.test(em))return"Email can't have spaces.";if(!em.includes("@"))return"Email is missing the @.";const [a,b]=em.split("@");if(!a)return"Add the part before the @.";if(!b||!/\.[^.]{2,}$/.test(b))return"Email needs a full domain, like @gmail.com.";if(em.split("@").length>2)return"Email can only have one @.";return""}
+let availT=null,lastAvail=null;
+function checkAvail(n){clearTimeout(availT);if(!sb||mode2!="up"||userIssue(n))return;availT=setTimeout(async()=>{try{const {data:t}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();if($("aUser").value.trim()!==n||mode2!="up")return;lastAvail={n,free:!t};
+  if(t){const alt=n.slice(0,13)+Math.floor(10+Math.random()*890);fset("User",`“${n}” is taken. Try another, like <button type="button" data-alt="${alt}">${alt}</button>`,false,true)}else fset("User","✓ That duck name is free!",true,true)}catch(e){}},350)}
+function checkAll(force){const n=$("aUser").value.trim(),pw=$("aPass").value,em=$("aMail").value.trim();let first=null;
+ const run=(k,msg,el)=>{if(!force&&$(FLD[k][1]).dataset.v===$(el).value)return;if(force||touched[k]){fset(k,msg);if(msg&&!first)first=el}};
+ run("User",userIssue(n),"aUser");run("Pass",passIssue(pw),"aPass");if(mode2=="up")run("Mail",mailIssue(em),"aMail");
+ if(mode2=="up"&&!userIssue(n)&&(force||touched.User))checkAvail(n);return first}
+["aUser","aPass","aMail"].forEach(id=>{const k={aUser:"User",aPass:"Pass",aMail:"Mail"}[id],el=$(id);
+ el.addEventListener("input",()=>{if(el.value.length>0||touched[k])touched[k]=true;$("aErr").textContent="";checkAll(false)});
+ el.addEventListener("blur",()=>{if(el.value){touched[k]=true;checkAll(false)}})});
+["eUser","ePass"].forEach(id=>$(id).addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()}));
+$("eUser").addEventListener("click",e=>{const b=e.target.closest("button[data-alt]");if(b){e.preventDefault();$("aUser").value=b.dataset.alt;touched.User=true;checkAll(false);$("aPass").focus()}});
+function openAcct(m){setTab(m||"in");if(guest){if(!$("aReal").value)$("aReal").value=guest.name;if(!$("aUser").value)$("aUser").value=guest.duck}$("acctM").classList.add("on");$("aErr").textContent=sb?"":"Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";if(sb)($("aUser").value?$("aPass"):$("aUser")).focus()}
+function closeAcct(){$("acctM").classList.remove("on");clearFields();pendingSave=null;gateStart=false;$("aSub").textContent="Save your scores and get on the leaderboard.";hidePw()}
 function hidePw(){const i=$("aPass");i.type="password";$("pwEye").textContent="SHOW";$("pwEye").setAttribute("aria-pressed","false")}
 $("aClose").onclick=closeAcct;
 $("pwEye").onclick=()=>{const i=$("aPass"),on=i.type=="password";i.type=on?"text":"password";$("pwEye").textContent=on?"HIDE":"SHOW";$("pwEye").setAttribute("aria-pressed",on);$("pwEye").setAttribute("aria-label",on?"Hide password":"Show password");i.focus()};
 $("acctBtn").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}else openAcct("in")};
-$("acctF").onsubmit=async e=>{e.preventDefault();const n=$("aUser").value.trim(),pw=$("aPass").value;$("aErr").textContent="";
- if(mode2=="up"){const rn=$("aReal").value.trim(),em=$("aMail").value.trim();if(rn.length<1){$("aErr").textContent="Add your name.";return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){$("aErr").textContent="Add a real email address.";return}}
- if(!nameOk(n)){$("aErr").textContent="Use 3–16 letters, numbers or _ (and keep it friendly).";return}
- if(pw.length<6){$("aErr").textContent="Password needs at least 6 characters.";return}
- $("aGo").disabled=true;$("aGo").textContent="…";
- try{if(mode2=="up"){const {data:t}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();if(t)throw new Error("That duck name is taken. Try another.");
-   const {error}=await sb.auth.signUp({email:fakeEmail(n),password:pw,options:{data:{username:n,full_name:$("aReal").value.trim(),email:$("aMail").value.trim()}}});if(error)throw error}
-  else{const {error}=await sb.auth.signInWithPassword({email:fakeEmail(n),password:pw});if(error){const {data:pr}=await sb.from("profiles").select("id").ilike("username",n.replace(/[\\%_]/g,"\\$&")).maybeSingle();throw new Error(pr?"Wrong password for that duck name.":"No duck with that name yet. Tap CREATE ACCOUNT above.")}}
-  await loadMe();const ps=pendingSave;$("acctM").classList.remove("on");pendingSave=null;$("aSub").textContent="Save your scores and get on the leaderboard.";if(gateStart){gateStart=false;proceed()}else if(ps)await saveScore(ps)}
- catch(err){let m=err.message||"Something went wrong.";if(/fetch|network|load failed/i.test(m))m="Can't reach the leaderboard right now. Check your connection and try again.";if(/already registered|Database error/i.test(m))m="That duck name is taken. Try another.";$("aErr").textContent=m}
- finally{$("aGo").disabled=false;setTab(mode2)}};
+$("acctF").onsubmit=async e=>{e.preventDefault();$("aErr").textContent="";
+ const n=$("aUser").value.trim(),pw=$("aPass").value;$("aUser").value=n;
+ const bad=checkAll(true);if(bad){$(bad).focus();return}
+ if(!sb){$("aErr").textContent="Can't reach the leaderboard from here. Open duckling-dive.github.io to make an account.";return}
+ const label=mode2=="in"?"SIGN IN":"CREATE ACCOUNT";$("aGo").disabled=true;$("aGo").textContent=mode2=="in"?"SIGNING IN…":"CREATING…";
+ const esc2=n.replace(/[\\%_]/g,"\\$&"),exists=async()=>{const {data}=await sb.from("profiles").select("id").ilike("username",esc2).maybeSingle();return !!data};
+ try{if(mode2=="up"){if(await exists()){const alt=n.slice(0,13)+Math.floor(10+Math.random()*890);fset("User",`“${n}” is taken. Try another, like <button type="button" data-alt="${alt}">${alt}</button>`,false,true);$("aUser").focus();return}
+   const {data,error}=await sb.auth.signUp({email:fakeEmail(n),password:pw,options:{data:{username:n,full_name:$("aReal").value.trim(),email:$("aMail").value.trim()}}});
+   if(error)throw error;
+   if(!data.session){const r2=await sb.auth.signInWithPassword({email:fakeEmail(n),password:pw});if(r2.error)throw r2.error}}
+  else{const {error}=await sb.auth.signInWithPassword({email:fakeEmail(n),password:pw});
+   if(error){if(/rate|too many/i.test(error.message))throw error;
+    if(await exists()){fset("Pass","Wrong password for this duck name. Check caps lock, or tap SHOW to see what you typed.",false,true);$("aPass").select();return}
+    fset("User",`No duck named “${n}” yet. <button type="button" id="goUp">Create it now</button>`,false,true);$("goUp").onclick=ev=>{ev.preventDefault();const p=$("aPass").value;setTab("up");$("aUser").value=n;$("aPass").value=p;touched={User:true,Pass:true};checkAll(false);$("aReal").focus()};$("aUser").focus();return}}
+  await loadMe();if(!me)throw new Error("Signed in, but couldn't load your duck. Try again.");
+  const ps=pendingSave;$("acctM").classList.remove("on");pendingSave=null;$("aSub").textContent="Save your scores and get on the leaderboard.";clearFields();$("aPass").value="";
+  try{toast(`welcome, ${esc(me.name)}!`,mode2=="up"?"account made · your scores will save":"signed in",false);setTimeout(hideToast,2200)}catch(_){}
+  if(gateStart){gateStart=false;proceed()}else if(ps)await saveScore(ps)}
+ catch(err){let m=err.message||"Something went wrong.";
+  if(/fetch|network|load failed/i.test(m))$("aErr").textContent="Can't reach the leaderboard right now. Check your connection and try again.";
+  else if(/rate|too many/i.test(m))$("aErr").textContent="Too many tries. Wait a minute, then try again.";
+  else if(/already registered|already exists|Database error/i.test(m))fset("User",`“${n}” is taken. Pick another duck name.`,false,true);
+  else if(/password/i.test(m))fset("Pass",m.replace(/^.*?password/i,"Password")+".");
+  else if(/not confirmed/i.test(m))$("aErr").textContent="Account made, but it still needs confirming. Ask the Duckling Dive team to turn off email confirmation.";
+  else $("aErr").textContent=m}
+ finally{$("aGo").disabled=false;$("aGo").textContent=label}};
 async function saveScore(rec){if(!sb)return;if(!me){pendingSave=rec;openAcct("up");return}
  $("saveLine").textContent="Saving to the leaderboard…";
  const {error}=await sb.from("scores").insert({username:me.name,score:rec.score,clean:rec.clean});

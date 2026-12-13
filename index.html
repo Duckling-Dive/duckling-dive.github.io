@@ -37,7 +37,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 .box b{font-family:var(--px);font-weight:400;font-size:24px;color:var(--lime);font-variant-numeric:tabular-nums}
 .box.r{text-align:right}.box.r b{color:var(--yel)}
 .meter{height:6px;background:#3b2a14;margin-top:4px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mud),var(--lime));transition:width .3s}
-.prog{text-align:center}.prog .sq{display:flex;gap:4px;justify-content:center}
+.prog{text-align:center}.mute{pointer-events:auto;display:inline-block;vertical-align:middle;margin-left:8px;min-width:30px;padding:0 6px;font:13px/18px var(--px);color:var(--text);background:var(--panel);border:2px solid var(--edge);cursor:pointer}.hud.off .mute{visibility:hidden;pointer-events:none}.prog .sq{display:flex;gap:4px;justify-content:center}
 .prog i{width:14px;height:14px;background:#24402a;border:2px solid #10260f}.prog i.now{background:var(--lime)}.prog i.done{background:var(--yel)}
 .prog small{font-family:var(--px);font-size:9px;letter-spacing:.25em;color:#1d3a1a;text-shadow:0 1px 0 #fff8}
 .hud.off{opacity:0}
@@ -46,7 +46,7 @@ button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:2px solid
 <div class="scan"></div>
 <div class="hud off" id="hud">
   <div class="box clip"><small>CLEAN</small><b id="clean">0%</b><div class="meter"><i id="meter"></i></div></div>
-  <div class="prog"><div class="sq" id="sq"></div><small id="pn">PROMPT 1 OF 5</small></div>
+  <div class="prog"><div class="sq" id="sq"></div><small id="pn">PROMPT 1 OF 5</small><button type="button" class="mute" id="mute" aria-label="Turn sound off">♪</button></div>
   <div class="box r clip"><small>SCORE</small><b id="score">0</b></div>
 </div>
 
@@ -160,6 +160,7 @@ body.bigtxt .card h2{font-size:30px}body.bigtxt .card .fact,body.bigtxt .reveal 
   <div class="mbox clip">
     <h3 id="setH">⚙ SETTINGS</h3>
     <div class="sub2">Saved on this device.</div>
+    <div class="srow"><div><b>Duck sounds</b><small>Quacks, splashes and bubbles.</small></div><button type="button" class="tg" id="tgSnd" role="switch" aria-checked="true">ON</button></div>
     <div class="srow"><div><b>Retro scanlines</b><small>The old-screen lines over the game.</small></div><button type="button" class="tg" id="tgScan" role="switch" aria-checked="true">ON</button></div>
     <div class="srow"><div><b>Calm mode</b><small>Fewer animations and shakes.</small></div><button type="button" class="tg" id="tgCalm" role="switch" aria-checked="false">OFF</button></div>
     <div class="srow"><div><b>Fact flashes</b><small>The full-screen fact between prompts.</small></div><button type="button" class="tg" id="tgFlash" role="switch" aria-checked="true">ON</button></div>
@@ -773,12 +774,55 @@ function openArchive(from){archFrom=from;clearInterval(cdT);$("dayH").textConten
 $("dayPast").onclick=()=>openArchive("day");$("archBtn").onclick=()=>openArchive("title");
 $("dayRows").onclick=e=>{const b=e.target.closest("button[data-d]");if(!b)return;practice=true;playDate=b.dataset.d;closeDay();startGame()};
 {const tg=document.querySelector(".tag"),setTag=()=>{tg.textContent=`Daily swim · ${fmtDay(pstKey())} · 5 prompts · 2 answers each`};setTag();document.addEventListener("visibilitychange",()=>{if(!document.hidden){setTag();if(phase=="menu"||phase=="end"){playDate=pstKey();setPuzzle(playDate)}}})}
-let SET={scan:true,calm:false,flash:true,big:false};try{Object.assign(SET,JSON.parse(localStorage.getItem("dd_set")||"{}"))}catch(e){}
+let SET={scan:true,calm:false,flash:true,big:false,snd:true};try{Object.assign(SET,JSON.parse(localStorage.getItem("dd_set")||"{}"))}catch(e){}
 function applySet(){document.body.classList.toggle("nosc",!SET.scan);document.body.classList.toggle("calm",SET.calm);document.body.classList.toggle("bigtxt",SET.big);
- [["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"]].forEach(([id,k])=>{$(id).setAttribute("aria-checked",SET[k]);$(id).textContent=SET[k]?"ON":"OFF"});
+ [["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"],["tgSnd","snd"]].forEach(([id,k])=>{$(id).setAttribute("aria-checked",SET[k]);$(id).textContent=SET[k]?"ON":"OFF"});
+ $("mute").textContent=SET.snd?"♪":"×";$("mute").setAttribute("aria-label",SET.snd?"Turn sound off":"Turn sound on");
  try{localStorage.setItem("dd_set",JSON.stringify(SET))}catch(e){}}
 [["tgScan","scan"],["tgCalm","calm"],["tgFlash","flash"],["tgBig","big"]].forEach(([id,k])=>$(id).onclick=()=>{SET[k]=!SET[k];applySet()});
 applySet();
+/* ---------- duck sounds: made in the browser, no audio files ---------- */
+const snd=(()=>{let ac=null,out=null,hiss=null;
+ function ctx(){if(!SET.snd||document.hidden)return null;
+  try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination);
+    hiss=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+   if(ac.state==="suspended"){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}return ac}catch(e){return null}}
+ function env(a,t,d,v){const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.018,d*.3));g.gain.setValueAtTime(v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(out);return g}
+ /* one quack: a buzzy reed through two moving "beak" filters. f pitch, d length, end pitch bend, b brightness */
+ function quack(at,f=390,d=.17,end=.72,b=1,v=.3){const a=ctx();if(!a)return;const t=a.currentTime+at+.01,o=a.createOscillator(),rasp=a.createGain(),l=a.createOscillator(),lg=a.createGain(),e=env(a,t,d,v);
+  o.type="sawtooth";o.frequency.setValueAtTime(f*.92,t);o.frequency.linearRampToValueAtTime(f*1.1,t+d*.22);o.frequency.exponentialRampToValueAtTime(f*end,t+d);
+  rasp.gain.value=.75;l.type="square";l.frequency.value=68;lg.gain.value=.25;l.connect(lg);lg.connect(rasp.gain);
+  [[650,1250,900,4,2.2],[1900,2600,2100,7,1.5]].forEach(([s,p,q,Q,k])=>{const bp=a.createBiquadFilter(),g=a.createGain();bp.type="bandpass";bp.Q.value=Q;bp.frequency.setValueAtTime(s*b,t);bp.frequency.linearRampToValueAtTime(p*b,t+d*.3);bp.frequency.linearRampToValueAtTime(q*b,t+d);g.gain.value=k;rasp.connect(bp);bp.connect(g);g.connect(e)});
+  o.connect(rasp);o.start(t);l.start(t);o.stop(t+d+.03);l.stop(t+d+.03)}
+ function tone(at,f,f2,d,v,type="sine"){const a=ctx();if(!a)return;const t=a.currentTime+at+.01,o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);o.connect(env(a,t,d,v));o.start(t);o.stop(t+d+.03)}
+ function noise(at,d,v,f,f2){const a=ctx();if(!a)return;const t=a.currentTime+at+.01,s=a.createBufferSource(),lp=a.createBiquadFilter();s.buffer=hiss;lp.type="lowpass";lp.frequency.setValueAtTime(f,t);lp.frequency.exponentialRampToValueAtTime(f2,t+d);s.connect(lp);lp.connect(env(a,t,d,v));s.start(t);s.stop(t+d+.03)}
+ const plip=(at=0,f=520,v=.14)=>tone(at,f,f*1.9,.08,v);
+ const squeak=at=>{tone(at,900,1900,.13,.14,"triangle");tone(at+.14,1900,1100,.2,.14,"triangle")};
+ const sparkle=at=>[1568,2093,2637].forEach((f,i)=>tone(at+i*.07,f,f,.16,.07,"triangle"));
+ const chorus=(at,n)=>{for(let i=0;i<n;i++)quack(at+i*.085+Math.random()*.04,330+Math.random()*260,.11+Math.random()*.08,.7,.85+Math.random()*.4,.2)};
+ return{wake:ctx,plip,
+  hello(at=0){quack(at,400,.13);quack(at+.16,480,.18)},
+  count(at=0){plip(at,430)},
+  go(at=0){plip(at,640,.18);plip(at+.08,860,.18)},
+  tick(at=0){tone(at,1150,760,.055,.12)},
+  huh(at=0){quack(at,330,.22,1.5,.95,.26)},
+  splash(at=0){noise(at,.34,.16,3800,450);plip(at+.12,380,.08);plip(at+.2,520,.06)},
+  sign(i,at=0){plip(at,500*Math.pow(2,i*2/12),.09)},
+  /* n is 1 (meh) to 5 (amazing); odd ducks get a rubber-duck squeak on top */
+  grade(n,odd,at=0){
+   if(n<=1)quack(at,270,.3,.68,.75);
+   else if(n===2)quack(at,370,.21);
+   else if(n===3){quack(at,390,.13);quack(at+.17,460,.18)}
+   else if(n===4){quack(at,400,.11);quack(at+.14,475,.11);quack(at+.28,565,.22,.75,1.1)}
+   else{quack(at,420,.1);quack(at+.12,500,.1);quack(at+.24,600,.1);quack(at+.36,700,.3,.7,1.2);if(odd)squeak(at+.7);else chorus(at+.66,6);sparkle(at+.75)}},
+  miss(at=0){noise(at,.3,.4,700,110);tone(at,150,60,.22,.25);quack(at+.22,310,.2,.8,.8);quack(at+.46,235,.42,.55,.65)},
+  fact(at=0){plip(at,390,.1);plip(at+.11,590,.1)},
+  finish(score,at=0){if(score>=600){chorus(at,10);sparkle(at+.95)}else if(score>=220){quack(at,390,.14);quack(at+.18,460,.14);quack(at+.36,540,.24)}else{noise(at,.3,.14,3000,400);quack(at+.2,420,.2,.8)}}
+ }})();
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>snd.wake(),{capture:true,passive:true}));
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!["go","again","diveBtn","mute","tgSnd"].includes(b.id)&&!b.closest("#sugs"))snd.plip(0,660,.07)});
+function toggleSound(){SET.snd=!SET.snd;applySet();if(SET.snd)snd.hello()}
+$("tgSnd").onclick=toggleSound;$("mute").onclick=toggleSound;
 $("setBtn").onclick=()=>{$("setM").classList.add("on");acctUI()};$("setClose").onclick=()=>$("setM").classList.remove("on");
 $("setTut").onclick=()=>{$("setM").classList.remove("on");openTut(null)};
 $("setAcct").onclick=async()=>{if(me){await sb.auth.signOut();me=null;acctUI()}else{$("setM").classList.remove("on");openAcct("in")}};
@@ -787,14 +831,14 @@ function start(){if(sb&&!me&&!guest){joinThen=start;openJoin();return}let played
  if(sb&&!me&&played){gateStart=true;openAcct("up");$("aSub").textContent="Your first swim was free. Make a free duck account to keep playing.";return}
  proceed()}
 function proceed(){const t=pstKey();if(DAYS()[t]){openDay();return}practice=false;playDate=t;startGame()}
-function startGame(){setPuzzle(playDate);try{localStorage.setItem("dd_played","1")}catch(e){}mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();prompt()}
+function startGame(){setPuzzle(playDate);try{localStorage.setItem("dd_played","1")}catch(e){}mode="flock";r=0;score=0;log=[];travel=0;duckX=MID;phase="start";setClean();$("score").textContent=0;show("title",0);show("menu",0);show("end",0);$("hud").classList.remove("off");setCam();snd.hello();prompt()}
 function prompt(){const R=ROUNDS[r];phase="count";sq();show("reveal",0);const F=mode=="flock";$("card").classList.toggle("odd",!F);$("cm").textContent=F?"FLOCK CALL":"ODD DUCK";$("ch").textContent=F?"▶ say the MOST OBVIOUS answer · common swims farther":"▶ now the RAREST answer you can · rare swims farther";
  $("ck").textContent=`PROMPT ${r+1} OF ${NR}`;$("cp").textContent=R.prompt;$("cf").textContent=R.fact;$("cs").textContent="Source: "+R.src;
  const c=$("card");c.style.display="none";void c.offsetWidth;c.style.display="block";setCam();
- let n=3;show("cd",1);$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;
- const iv=setInterval(()=>{n--;if(n>0)$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;else{clearInterval(iv);show("cd",0);openInput()}},560)}
+ let n=3;snd.count();show("cd",1);$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;
+ const iv=setInterval(()=>{n--;if(n>0)snd.count(),$("cdt").textContent=`${mode=="flock"?"flock call":"odd duck"} · the clock starts in ${n}`;else{clearInterval(iv);show("cd",0);snd.go();openInput()}},560)}
 function openInput(){phase="input";pending=null;left=SECS;show("bar",1,"flex");hideToast();$("ans").value="";$("ans").focus();upd();
- clearInterval(timer);timer=setInterval(()=>{left-=.25;upd();if(left<=0){clearInterval(timer);submit(true)}},250)}
+ clearInterval(timer);timer=setInterval(()=>{left-=.25;upd();if(left>0&&left<=5&&left%1===0)snd.tick();if(left<=0){clearInterval(timer);submit(true)}},250)}
 function upd(){const f=Math.max(0,left/SECS);$("arc").style.strokeDashoffset=169.6*(1-f);$("arc").style.stroke=left<=6?"#ffd23f":"#b6f04a";$("ring").classList.toggle("low",left<=6);$("secs").textContent=Math.ceil(Math.max(0,left));$("tbar").style.width=f*100+"%"}
 function toast(q,s,bad){const t=$("toast");t.className="toast clip"+(bad?" bad":"");$("tq").innerHTML=q;$("ts").textContent=s;$("sugs").innerHTML="";t.style.display="none";void t.offsetWidth;t.style.display="block"}
 function hideToast(){$("toast").style.display="none"}
@@ -806,10 +850,10 @@ function submit(timeout){if(phase!=="input")return;const raw=$("ans").value.trim
  if(!raw)return;
  if(pending&&raw===pending.name)return swimTo(pending,pending.name);
  const h=match(ROUNDS[r],raw);
- if(!h){const sg=suggest(ROUNDS[r],raw);toast(`“${esc(raw)}” isn't in the pond`,sg.length?"did you mean this? tap it, or try another":"try another answer",true);showSugs(sg.slice(0,1));const f=$("form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("ans").select();return}
- const prev=mode=="odd"&&log.length&&log[log.length-1].hit;if(prev&&prev.name===h.name){toast(`you already said “${esc(h.name)}”`,"odd duck needs a different answer",true);$("ans").select();return}
+ if(!h){snd.huh();const sg=suggest(ROUNDS[r],raw);toast(`“${esc(raw)}” isn't in the pond`,sg.length?"did you mean this? tap it, or try another":"try another answer",true);showSugs(sg.slice(0,1));const f=$("form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("ans").select();return}
+ const prev=mode=="odd"&&log.length&&log[log.length-1].hit;if(prev&&prev.name===h.name){snd.huh();toast(`you already said “${esc(h.name)}”`,"odd duck needs a different answer",true);$("ans").select();return}
  if(h.exact)return swimTo(h,raw);
- pending=h;$("ans").value=h.name;toast(`“${esc(raw)}” → <em>“${esc(h.name)}”</em>`,"tap it or submit again to confirm · or edit");showSugs([h.name])}
+ pending=h;snd.plip();$("ans").value=h.name;toast(`“${esc(raw)}” → <em>“${esc(h.name)}”</em>`,"tap it or submit again to confirm · or edit");showSugs([h.name])}
 function showSugs(list){$("sugs").innerHTML=list.map(n=>`<button type="button" data-s="${esc(n)}">${esc(n)}</button>`).join("")}
 $("sugs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();pending=null;$("ans").value=b.dataset.s;submit(false)});
 const GWORD=["","MEH","OK","NICE!","GREAT!","AMAZING!"];
@@ -826,11 +870,12 @@ function swimTo(hit,raw){phase="swim";clearInterval(timer);show("bar",0);show("c
  const TS=TT(),T=hit?TS[hit.t]:null,from=duckX,dist=T?T.go:-60;
  signs=[];if(T)for(let t=1;t<=5;t++)signs.push({x:from+TS[t].go,label:TS[t].n,pts:"+"+TS[t].p,c:TS[t].c,hit:false});
  banner={t:`“${(hit?hit.name:(raw||"…")).toUpperCase()}”`,c:T?T.c:"#c9a46a"};showGrade({T,a:hit?hit.name:raw,why:raw?"NOT IN THE POND":"TIME RAN OUT"});
+ if(T){snd.splash();snd.grade(Math.max(1,Math.min(5,Math.round(T.p/20))),mode=="odd",.25)}else snd.miss();
  burst(from,OY+HOR+8,16,["#e8fbff","#bfefff"]);
  const t0=performance.now(),dur=420+Math.abs(dist)*3.4,tr0=travel;let lastX=from;
  (function step(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);duckX=from+dist*e;duckV=duckX-lastX;lastX=duckX;
   travel=tr0+dist*e;setClean();camT=duckX-VW*.4;
-  signs.forEach((s,si)=>{if(!s.hit&&duckX>=s.x-1){s.hit=true;if(si>=3)shake=2+si*.6;burst(duckX,OY+HOR+2,18,["#6b4a24","#5a3f1e","#8a6a3a"],1.3);burst(s.x,OY+HOR-22,10,[s.c,"#fff"])}});
+  signs.forEach((s,si)=>{if(!s.hit&&duckX>=s.x-1){s.hit=true;snd.sign(si);if(si>=3)shake=2+si*.6;burst(duckX,OY+HOR+2,18,["#6b4a24","#5a3f1e","#8a6a3a"],1.3);burst(s.x,OY+HOR-22,10,[s.c,"#fff"])}});
   if(Math.random()<.3)burst(duckX-8,OY+HOR+12,1,T?["#e8fbff"]:["#6b4a24"],.3);if(!T&&Math.random()<.25)burst(duckX,OY+HOR+2,2,["#5a3f1e","#6b4a24"],1);
   if(k<1)requestAnimationFrame(step);else{duckV=0;setTimeout(()=>{banner=null;signs=[];reveal(hit,raw,dist)},Math.max(240,1300-(performance.now()-t0)))}})(t0)}
 function reveal(hit,raw,dist){phase="reveal";{const g=$("grade");clearTimeout(showGrade.t);g.className="grade"}const R=ROUNDS[r],F=mode=="flock",T=hit?TT()[hit.t]:null,pts=T?T.p:0;
@@ -847,7 +892,7 @@ function reveal(hit,raw,dist){phase="reveal";{const g=$("grade");clearTimeout(sh
  $("rwhy").textContent=R.why;$("desc").textContent=F?"NOW BE THE ODD DUCK ▶":r==NR-1?"SEE MY POND ▶":"NEXT PROMPT ▶";
  const v=$("reveal");v.style.display="none";void v.offsetWidth;v.style.display="flex";$("desc").focus()}
 const FACTS=[["771,480","people were counted homeless in the U.S. on one night in 2024, a record high."],["1 IN 3","unhoused San Diegans is 55 or older."],["72%","drop in unsheltered family homelessness in San Diego County in 2025."],["81%","of unhoused people surveyed became homeless right here in San Diego County."],["4.2 MILLION","youth and young adults face homelessness on their own each year in the U.S."],["2 MILLION+","meals handed out by the Lucky Duck Foundation."],["1 IN 30","teens ages 13 to 17 experiences homelessness on their own in a year."]];
-let fi=0;function flashFact(next){const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,10000);const t0=Date.now();let tick=null;const hint=$("ftap");hint.textContent="READ THIS ONE · 2";hint.style.color="";
+let fi=0;function flashFact(next){snd.fact();const [b,s]=FACTS[fi++%FACTS.length];$("fbig").textContent=b;$("fsm").textContent=s;{const c=$("fduck").getContext("2d");c.clearRect(0,0,96,84);drawDuck(c,0,2,6,mudLevel(),false,null)}const f=$("flash");f.className="flash";void f.offsetWidth;f.classList.add("on");const bar=$("fbar");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);f.classList.add("out");setTimeout(()=>{f.className="flash";next()},350)};const t=setTimeout(go,10000);const t0=Date.now();let tick=null;const hint=$("ftap");hint.textContent="READ THIS ONE · 2";hint.style.color="";
  tick=setInterval(()=>{const left=Math.ceil((2000-(Date.now()-t0))/1000);if(left>0)hint.textContent="READ THIS ONE · "+left;else{hint.textContent="TAP TO KEEP SWIMMING";hint.style.color="var(--yel)";clearInterval(tick)}},200);
  f.onclick=()=>{if(Date.now()-t0>=2000){clearInterval(tick);go()}}}
 $("desc").onclick=()=>{if(mode=="flock"){mode="odd";prompt()}else{mode="flock";r++;if(r<NR){if(SET.flash)flashFact(prompt);else prompt()}else end()}};
@@ -877,7 +922,7 @@ function end(){phase="end";saveDay(playDate,{score,clean:Math.round(cleanP*100)}
  $("eBest").innerHTML=card("BEST FLOCK CALL",bf)+card("BEST ODD DUCK",bo);
  $("eRecap").innerHTML=ROUNDS.map((R,i)=>{const a=log[i*2],b=log[i*2+1],f=(n,l)=>`<div class="a">${n}: ${l&&l.hit?`“${esc(l.hit.name)}” <i style="color:${tc(l)}">${l.tn}</i>`:"no answer"}</div>`;return`<li><div class="q">${i+1}. ${esc(R.prompt)}</div>${f("Flock",a)}${f("Odd",b)}<b>+${(a?a.pts:0)+(b?b.pts:0)}</b></li>`}).join("");
  $("eSrc").innerHTML="Sources: "+[["HUD 2025 AHAR (via NLIHC)","https://nlihc.org/resource/hud-2025-annual-homelessness-assessment-report-finds-first-reduction-overall-homelessness"],["RTFH 2025 Point-in-Time Count","https://www.rtfhsd.org/?p=33493"],["KPBS on the 2025 count","https://www.kpbs.org/news/quality-of-life/2025/05/20/homelessness-in-san-diego-county-drops-7-amid-progress-in-key-areas"],["Youth.gov / Voices of Youth Count","https://youth.gov/youth-topics/rates-runaway-and-homelessness"],["The San Diego Sun on Lucky Duck","https://thesandiegosun.com/homelessness/"]].map(([t,u])=>`<a href="${u}">${t}</a>`).join(" · ");
- show("end",1,"flex");endSave()}
+ show("end",1,"flex");snd.finish(score);endSave()}
 
 /* ---------- accounts + leaderboard (Supabase) ---------- */
 const SB_URL="https://qkmnvwzaqstfonkximng.supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrbW52d3phcXN0Zm9ua3hpbW5nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzgwNDAsImV4cCI6MjExMjUxNDA0MH0.ptmLisEJTRNorTQvEWza8p9_QoYiZiYd4_zFVeNLASQ";
